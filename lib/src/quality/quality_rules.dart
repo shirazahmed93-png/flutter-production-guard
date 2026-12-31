@@ -3,6 +3,7 @@
 library;
 
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
@@ -268,11 +269,7 @@ final qualityRules = <Rule>[
                 as Map<String, Object?>;
         report.add(
           '${d['problemMessage']} (${d['code']})',
-          path: p.posix.joinAll(
-            p.split(
-              p.relative('${location['file']}', from: context.project.root),
-            ),
-          ),
+          path: _projectPath(context.project, '${location['file']}'),
           line: start['line'] as int?,
           key: '${d['code']}',
           severity: level == 'ERROR' ? Severity.high : Severity.medium,
@@ -401,6 +398,29 @@ double? lineCoverage(String lcov) {
     if (m[1] != '0') hit++;
   }
   return found == 0 ? null : hit * 100 / found;
+}
+
+/// Turns the absolute path from an external tool into a project path.
+///
+/// Tools report the real location, while the project may have been opened
+/// through a link (`/tmp` on macOS) or a short name (`RUNNER~1` on Windows).
+String _projectPath(Project project, String file) {
+  String real(String path, FileSystemEntity entity) {
+    try {
+      return entity.resolveSymbolicLinksSync();
+    } on FileSystemException {
+      return path;
+    }
+  }
+
+  return p.posix.joinAll(
+    p.split(
+      p.relative(
+        real(file, File(file)),
+        from: real(project.root, Directory(project.root)),
+      ),
+    ),
+  );
 }
 
 Future<ToolOutput?> _dart(Project project, List<String> arguments) async {

@@ -65,6 +65,28 @@ void main() {
   }, timeout: const Timeout(Duration(minutes: 3)));
 
   test(
+    '--run-tools reports project paths through a linked folder',
+    () async {
+      final clean = fixture('clean_app');
+      File(p.join(clean.path, 'analysis_options.yaml')).writeAsStringSync('');
+      File(
+        p.join(clean.path, 'lib', 'main.dart'),
+      ).writeAsStringSync("void main() { int x = 'a'; }\n");
+      final link = Link('${clean.path}_link')..createSync(clean.path);
+      addTearDown(link.deleteSync);
+      final r = await run([
+        'audit', '--offline', '--run-tools', '-f', 'json', '-p', link.path, //
+        '--rule', 'FPG-QLT-010',
+      ]);
+      final json = jsonDecode(r.stdout as String) as Map<String, Object?>;
+      final findings = (json['findings'] as List).cast<Map<String, Object?>>();
+      expect(findings.first['path'], 'lib/main.dart');
+    },
+    testOn: '!windows',
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
+
+  test(
     'looks up a real package on pub.dev',
     () async {
       // Needs the internet, so it only runs when asked to.

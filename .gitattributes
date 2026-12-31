@@ -1,0 +1,4 @@
+# The same line endings everywhere, so that generated files and tests agree.
+* text=auto eol=lf
+*.png binary
+*.woff2 binary
