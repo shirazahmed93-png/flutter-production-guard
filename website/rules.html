@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rules: Flutter Production Guard</title>
+<meta name="description" content="Search all 87 checks: what each one finds, why it matters and how to fix it.">
+<meta property="og:title" content="Rules: Flutter Production Guard">
+<meta property="og:description" content="Search all 87 checks: what each one finds, why it matters and how to fix it.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/social-preview.png">
+<meta name="theme-color" content="#0a1430">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap"><nav class="nav" aria-label="Main">
+<a class="home" href="index.html"><img src="assets/logo.svg" alt="" width="32" height="32">Flutter Production Guard</a>
+<a href="install.html">Install</a>
+<a href="rules.html" aria-current="page">Rules</a>
+<a href="report.html">Sample report</a>
+<a href="contribute.html">Contribute</a>
+<a href="https://github.com/shirazahmed93-png/flutter-production-guard">GitHub</a>
+</nav></header>
+<main id="main">
+<div class="wrap hero" style="padding-bottom:0"><h1>Rules</h1>
+<p class="lede">Every check, with its reason, its fix and the ways it can be wrong.</p></div>
+<section class="wrap" style="padding-top:0">
+<form class="tools" id="tools" hidden>
+<label>Search <input type="search" id="q" autocomplete="off"></label>
+<label>Area <select id="mod"><option value="">All</option><option value="security">Security</option><option value="firebase">Firebase</option><option value="dependencies">Dependencies</option><option value="platform">Platforms</option><option value="codeQuality">Code quality and tests</option><option value="releaseReadiness">Release readiness</option></select></label>
+<label>Severity <select id="sev"><option value="">All</option><option>critical</option><option>high</option><option>medium</option><option>low</option><option>info</option></select></label>
+<output id="count" aria-live="polite"></output>
+</form>
+<div id="rules">
+<details class="rule" id="FPG-SEC-001" data-mod="security" data-sev="critical">
+<summary><code>FPG-SEC-001</code><span class="sev critical">critical</span><b>Provider credential in a project file</b></summary>
+<dl><dt>Why</dt><dd>The value matches the exact format of a live credential. Anyone who can read the repository, or unpack the app, can use it.</dd><dt>Fix</dt><dd>Revoke the credential at the provider first, then remove it. Keep server credentials on a server and call it from the app. Removing the line is not enough: it stays in git history.</dd><dt>Can be wrong</dt><dd>Documentation samples and revoked keys. Findings in tests and examples are reported one level lower.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;owasp.org&#47;www-project-mobile-top-10&#47;2023-risks&#47;m1-improper-credential-usage">https:&#47;&#47;owasp.org&#47;www-project-mobile-top-10&#47;2023-risks&#47;m1-improper-credential-usage</a><br><a href="https:&#47;&#47;docs.github.com&#47;en&#47;authentication&#47;keeping-your-account-and-data-secure&#47;removing-sensitive-data-from-a-repository">https:&#47;&#47;docs.github.com&#47;en&#47;authentication&#47;keeping-your-account-and-data-secure&#47;removing-sensitive-data-from-a-repository</a></dd></dl>
+</details>
+<details class="rule" id="FPG-SEC-002" data-mod="security" data-sev="critical">
+<summary><code>FPG-SEC-002</code><span class="sev critical">critical</span><b>Private key in a project file</b></summary>
+<dl><dt>Why</dt><dd>A private key proves identity. Whoever has it can sign, decrypt or log in as you.</dd><dt>Fix</dt><dd>Treat the key as compromised: replace it, then delete the file and purge it from git history.</dd><dt>Can be wrong</dt><dd>Throwaway keys used only by tests.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;owasp.org&#47;www-project-mobile-top-10&#47;2023-risks&#47;m1-improper-credential-usage">https:&#47;&#47;owasp.org&#47;www-project-mobile-top-10&#47;2023-risks&#47;m1-improper-credential-usage</a></dd></dl>
+</details>
+<details class="rule" id="FPG-SEC-003" data-mod="security" data-sev="high">
+<summary><code>FPG-SEC-003</code><span class="sev high">high</span><b>Hardcoded value in a secret-looking variable</b></summary>
+<dl><dt>Why</dt><dd>Strings compiled into a Flutter app can be read from the binary with standard tools. Obfuscation does not hide them.</dd><dt>Fix</dt><dd>Move the secret to a backend. For values that only differ per environment use --dart-define, but remember that those are also readable in the app.</dd><dt>Can be wrong</dt><dd>Public client identifiers and storage key names. The rule looks at the variable name and how random the value is, so it can be wrong in both directions.</dd>
+<dt>Confidence</dt><dd>medium, heuristic</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;mas.owasp.org&#47;MASWE&#47;MASVS-AUTH&#47;MASWE-0005&#47;">https:&#47;&#47;mas.owasp.org&#47;MASWE&#47;MASVS-AUTH&#47;MASWE-0005&#47;</a><br><a href="https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;obfuscate">https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;obfuscate</a></dd></dl>
+</details>
+<details class="rule" id="FPG-SEC-004" data-mod="security" data-sev="critical">
+<summary><code>FPG-SEC-004</code><span class="sev critical">critical</span><b>Signing credential in the repository</b></summary>
+<dl><dt>Why</dt><dd>With your keystore or certificate and its password, someone else can sign software as you.</dd><dt>Fix</dt><dd>Remove the file from git, add it to .gitignore, and rotate it. Google Play lets you reset an upload key if you use Play App Signing.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;android#sign-the-app">https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;android#sign-the-app</a><br><a href="https:&#47;&#47;support.google.com&#47;googleplay&#47;android-developer&#47;answer&#47;9842756">https:&#47;&#47;support.google.com&#47;googleplay&#47;android-developer&#47;answer&#47;9842756</a></dd></dl>
+</details>
+<details class="rule" id="FPG-SEC-005" data-mod="security" data-sev="high">
+<summary><code>FPG-SEC-005</code><span class="sev high">high</span><b>Environment file in the repository</b></summary>
+<dl><dt>Why</dt><dd>.env files collect credentials. Once committed, every clone and fork has them.</dd><dt>Fix</dt><dd>Run &quot;git rm --cached&quot; on the file, ignore it, commit an .env.example with empty values, and rotate anything it contained.</dd><dt>Can be wrong</dt><dd>Files that hold only non-secret settings.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;12factor.net&#47;config">https:&#47;&#47;12factor.net&#47;config</a></dd></dl>
+</details>
+<details class="rule" id="FPG-SEC-006" data-mod="security" data-sev="high">
+<summary><code>FPG-SEC-006</code><span class="sev high">high</span><b>Sensitive file bundled into the app</b></summary>
+<dl><dt>Why</dt><dd>Everything listed under flutter&#47;assets is copied into the APK, IPA and web build unencrypted. Anyone can unzip it. This includes the .env file that flutter_dotenv loads.</dd><dt>Fix</dt><dd>Do not ship secrets as assets. If the file holds only public settings, prefer --dart-define-from-file, and suppress this finding with that reason.</dd><dt>Can be wrong</dt><dd>.env files that contain only public settings.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;docs.flutter.dev&#47;ui&#47;assets&#47;assets-and-images">https:&#47;&#47;docs.flutter.dev&#47;ui&#47;assets&#47;assets-and-images</a><br><a href="https:&#47;&#47;owasp.org&#47;www-project-mobile-top-10&#47;2023-risks&#47;m1-improper-credential-usage">https:&#47;&#47;owasp.org&#47;www-project-mobile-top-10&#47;2023-risks&#47;m1-improper-credential-usage</a></dd></dl>
+</details>
+<details class="rule" id="FPG-SEC-007" data-mod="security" data-sev="medium">
+<summary><code>FPG-SEC-007</code><span class="sev medium">medium</span><b>Google API key outside Firebase configuration</b></summary>
+<dl><dt>Why</dt><dd>Google API keys in Firebase config files are public identifiers and are not reported. Elsewhere they are usually for Maps, Places or Gemini, where an unrestricted key lets strangers spend your quota.</dd><dt>Fix</dt><dd>Restrict the key to your app ID and signing certificate and to the APIs it needs. Call paid AI and Places APIs through a backend.</dd><dt>Can be wrong</dt><dd>Keys that are already restricted. The restriction cannot be seen from the project.</dd>
+<dt>Confidence</dt><dd>medium, heuristic</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;firebase.google.com&#47;docs&#47;projects&#47;api-keys">https:&#47;&#47;firebase.google.com&#47;docs&#47;projects&#47;api-keys</a><br><a href="https:&#47;&#47;cloud.google.com&#47;docs&#47;authentication&#47;api-keys#securing">https:&#47;&#47;cloud.google.com&#47;docs&#47;authentication&#47;api-keys#securing</a></dd></dl>
+</details>
+<details class="rule" id="FPG-CFG-001" data-mod="security" data-sev="low">
+<summary><code>FPG-CFG-001</code><span class="sev low">low</span><b>Sensitive or generated files are not ignored by git</b></summary>
+<dl><dt>Why</dt><dd>Ignoring these paths up front is what stops a signing key or a local secret from being committed by accident.</dd><dt>Fix</dt><dd>Add the listed entries to .gitignore.</dd><dt>Can be wrong</dt><dd>Repositories that ignore these files in a parent or global gitignore the audit cannot see.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;dart.dev&#47;tools&#47;pub&#47;private-files">https:&#47;&#47;dart.dev&#47;tools&#47;pub&#47;private-files</a></dd></dl>
+</details>
+<details class="rule" id="FPG-SEC-010" data-mod="security" data-sev="medium">
+<summary><code>FPG-SEC-010</code><span class="sev medium">medium</span><b>Unencrypted HTTP endpoint</b></summary>
+<dl><dt>Why</dt><dd>Plain HTTP can be read and changed by anyone on the network path. Android and iOS also block it by default in release builds.</dd><dt>Fix</dt><dd>Use https:&#47;&#47;, or wss:&#47;&#47; for sockets.</dd><dt>Can be wrong</dt><dd>URLs that are identifiers and never opened, and links the user taps. Localhost, private networks and XML namespaces are skipped.</dd>
+<dt>Confidence</dt><dd>medium, heuristic</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;mas.owasp.org&#47;MASVS&#47;08-MASVS-NETWORK&#47;">https:&#47;&#47;mas.owasp.org&#47;MASVS&#47;08-MASVS-NETWORK&#47;</a></dd></dl>
+</details>
+<details class="rule" id="FPG-SEC-011" data-mod="security" data-sev="critical">
+<summary><code>FPG-SEC-011</code><span class="sev critical">critical</span><b>TLS certificate check disabled</b></summary>
+<dl><dt>Why</dt><dd>Accepting every certificate turns HTTPS into plain HTTP for an attacker on the same network.</dd><dt>Fix</dt><dd>Remove the callback. For a private CA, add the certificate to a SecurityContext. For development, guard it with kDebugMode.</dd><dt>Can be wrong</dt><dd>Callbacks that compare the certificate before returning true are not reported. Code guarded by kDebugMode or an assert is skipped.</dd>
+<dt>Confidence</dt><dd>medium, heuristic</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;api.flutter.dev&#47;flutter&#47;dart-io&#47;HttpClient&#47;badCertificateCallback.html">https:&#47;&#47;api.flutter.dev&#47;flutter&#47;dart-io&#47;HttpClient&#47;badCertificateCallback.html</a></dd></dl>
+</details>
+<details class="rule" id="FPG-SEC-012" data-mod="security" data-sev="high">
+<summary><code>FPG-SEC-012</code><span class="sev high">high</span><b>Unsafe WebView setting</b></summary>
+<dl><dt>Why</dt><dd>These settings let web content read local files, load insecure content into secure pages, or continue after a TLS error.</dd><dt>Fix</dt><dd>Remove the setting. If a page really needs it, load only bundled, trusted content in that WebView.</dd><dt>Can be wrong</dt><dd>WebViews that only ever show content you bundle.</dd>
+<dt>Confidence</dt><dd>medium, heuristic</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;developer.android.com&#47;privacy-and-security&#47;risks&#47;webview-unsafe-file-inclusion">https:&#47;&#47;developer.android.com&#47;privacy-and-security&#47;risks&#47;webview-unsafe-file-inclusion</a></dd></dl>
+</details>
+<details class="rule" id="FPG-SEC-013" data-mod="security" data-sev="medium">
+<summary><code>FPG-SEC-013</code><span class="sev medium">medium</span><b>Sensitive value written to the log</b></summary>
+<dl><dt>Why</dt><dd>print and debugPrint also write in release builds. Device logs end up in bug reports, crash tools and shared machines.</dd><dt>Fix</dt><dd>Remove the log line, or log that the value exists, not the value.</dd><dt>Can be wrong</dt><dd>Variables with a secret-looking name that hold something harmless.</dd>
+<dt>Confidence</dt><dd>medium, heuristic</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;owasp.org&#47;www-project-mobile-top-10&#47;2023-risks&#47;m9-insecure-data-storage">https:&#47;&#47;owasp.org&#47;www-project-mobile-top-10&#47;2023-risks&#47;m9-insecure-data-storage</a></dd></dl>
+</details>
+<details class="rule" id="FPG-SEC-014" data-mod="security" data-sev="medium">
+<summary><code>FPG-SEC-014</code><span class="sev medium">medium</span><b>Secret stored in shared preferences</b></summary>
+<dl><dt>Why</dt><dd>Shared preferences are an unencrypted file. Backups and rooted or jailbroken devices expose it, and on the web it is localStorage.</dd><dt>Fix</dt><dd>Use flutter_secure_storage, which is backed by the Keychain and the Android Keystore.</dd><dt>Can be wrong</dt><dd>Tokens that are not credentials, such as a push token.</dd>
+<dt>Confidence</dt><dd>medium, heuristic</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;pub.dev&#47;packages&#47;flutter_secure_storage">https:&#47;&#47;pub.dev&#47;packages&#47;flutter_secure_storage</a></dd></dl>
+</details>
+<details class="rule" id="FPG-SEC-015" data-mod="security" data-sev="medium">
+<summary><code>FPG-SEC-015</code><span class="sev medium">medium</span><b>Predictable random number used for a secret</b></summary>
+<dl><dt>Why</dt><dd>Random() is predictable. Tokens and codes made with it can be guessed.</dd><dt>Fix</dt><dd>Use Random.secure().</dd><dt>Can be wrong</dt><dd>Names that only sound like a secret.</dd>
+<dt>Confidence</dt><dd>low, heuristic</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;api.dart.dev&#47;dart-math&#47;Random&#47;Random.secure.html">https:&#47;&#47;api.dart.dev&#47;dart-math&#47;Random&#47;Random.secure.html</a></dd></dl>
+</details>
+<details class="rule" id="FPG-SEC-016" data-mod="security" data-sev="medium">
+<summary><code>FPG-SEC-016</code><span class="sev medium">medium</span><b>Debug switch left on</b></summary>
+<dl><dt>Why</dt><dd>Debug painting, slowed animations and WebView inspection are meant for development and reach users if they are switched on in code.</dd><dt>Fix</dt><dd>Remove the assignment or wrap it in &quot;if (kDebugMode)&quot;.</dd>
+<dt>Confidence</dt><dd>medium, heuristic</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;docs.flutter.dev&#47;testing&#47;code-debugging">https:&#47;&#47;docs.flutter.dev&#47;testing&#47;code-debugging</a></dd></dl>
+</details>
+<details class="rule" id="FPG-FIR-001" data-mod="firebase" data-sev="critical">
+<summary><code>FPG-FIR-001</code><span class="sev critical">critical</span><b>Security rules allow public access</b></summary>
+<dl><dt>Why</dt><dd>The Firebase config in your app is public, so security rules are the only thing between the internet and your data. &quot;if true&quot; lets anyone in without signing in.</dd><dt>Fix</dt><dd>Require request.auth and check that the user owns the document, for example &quot;allow read, write: if request.auth.uid == userId&quot;.</dd><dt>Can be wrong</dt><dd>Public read of content that is meant to be public. That is reported as medium. Suppress it with a reason.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;firebase.google.com&#47;docs&#47;rules&#47;insecure-rules">https:&#47;&#47;firebase.google.com&#47;docs&#47;rules&#47;insecure-rules</a><br><a href="https:&#47;&#47;firebase.google.com&#47;docs&#47;firestore&#47;security&#47;rules-conditions">https:&#47;&#47;firebase.google.com&#47;docs&#47;firestore&#47;security&#47;rules-conditions</a></dd></dl>
+</details>
+<details class="rule" id="FPG-FIR-002" data-mod="firebase" data-sev="critical">
+<summary><code>FPG-FIR-002</code><span class="sev critical">critical</span><b>Security rules are still in test mode</b></summary>
+<dl><dt>Why</dt><dd>Test mode opens the whole database until a date and then locks every user out. Both are bad in production.</dd><dt>Fix</dt><dd>Replace the time limit with rules based on request.auth.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;firebase.google.com&#47;docs&#47;rules&#47;insecure-rules">https:&#47;&#47;firebase.google.com&#47;docs&#47;rules&#47;insecure-rules</a></dd></dl>
+</details>
+<details class="rule" id="FPG-FIR-003" data-mod="firebase" data-sev="high">
+<summary><code>FPG-FIR-003</code><span class="sev high">high</span><b>Any signed-in user can reach every document</b></summary>
+<dl><dt>Why</dt><dd>If sign-up is open, &quot;signed in&quot; means &quot;anyone with an email address&quot;. One user can then read or change another user&#39;s data.</dd><dt>Fix</dt><dd>Compare request.auth.uid with an owner field or the document path, or check a role stored in custom claims.</dd><dt>Can be wrong</dt><dd>Internal tools where accounts are created by an admin.</dd>
+<dt>Confidence</dt><dd>medium, heuristic</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;firebase.google.com&#47;docs&#47;rules&#47;insecure-rules">https:&#47;&#47;firebase.google.com&#47;docs&#47;rules&#47;insecure-rules</a></dd></dl>
+</details>
+<details class="rule" id="FPG-FIR-004" data-mod="firebase" data-sev="critical">
+<summary><code>FPG-FIR-004</code><span class="sev critical">critical</span><b>Realtime Database rules allow public access</b></summary>
+<dl><dt>Why</dt><dd>A &quot;.read&quot; or &quot;.write&quot; of true opens that part of the database to everyone.</dd><dt>Fix</dt><dd>Use conditions on auth, for example &quot;auth.uid === $uid&quot;.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;firebase.google.com&#47;docs&#47;database&#47;security">https:&#47;&#47;firebase.google.com&#47;docs&#47;database&#47;security</a></dd></dl>
+</details>
+<details class="rule" id="FPG-FIR-005" data-mod="firebase" data-sev="critical">
+<summary><code>FPG-FIR-005</code><span class="sev critical">critical</span><b>Service account key in the project</b></summary>
+<dl><dt>Why</dt><dd>A service account key bypasses all security rules and usually has admin access to the whole Firebase project.</dd><dt>Fix</dt><dd>Delete the key in Google Cloud IAM now, then remove the file and purge it from git history. Use workload identity in CI.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;cloud.google.com&#47;iam&#47;docs&#47;best-practices-for-managing-service-account-keys">https:&#47;&#47;cloud.google.com&#47;iam&#47;docs&#47;best-practices-for-managing-service-account-keys</a></dd></dl>
+</details>
+<details class="rule" id="FPG-FIR-006" data-mod="firebase" data-sev="medium">
+<summary><code>FPG-FIR-006</code><span class="sev medium">medium</span><b>Security rules are not in version control</b></summary>
+<dl><dt>Why</dt><dd>Rules that exist only in the console cannot be reviewed, tested or rolled back, and this audit cannot see them.</dd><dt>Fix</dt><dd>Run &quot;firebase init firestore storage&quot; and commit the rules files.</dd><dt>Can be wrong</dt><dd>The rules live in a separate backend repository.</dd>
+<dt>Confidence</dt><dd>medium, heuristic</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;firebase.google.com&#47;docs&#47;rules&#47;manage-deploy">https:&#47;&#47;firebase.google.com&#47;docs&#47;rules&#47;manage-deploy</a></dd></dl>
+</details>
+<details class="rule" id="FPG-FIR-007" data-mod="firebase" data-sev="high">
+<summary><code>FPG-FIR-007</code><span class="sev high">high</span><b>Cloud Functions use a retired Node.js version</b></summary>
+<dl><dt>Why</dt><dd>After the decommission date Google blocks new deployments on that runtime and may disable functions that still use it.</dd><dt>Fix</dt><dd>Raise &quot;engines.node&quot; in the functions package.json and redeploy.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;docs.cloud.google.com&#47;functions&#47;docs&#47;runtime-support">https:&#47;&#47;docs.cloud.google.com&#47;functions&#47;docs&#47;runtime-support</a></dd></dl>
+</details>
+<details class="rule" id="FPG-FIR-008" data-mod="firebase" data-sev="medium">
+<summary><code>FPG-FIR-008</code><span class="sev medium">medium</span><b>HTTP function without an authentication check</b></summary>
+<dl><dt>Why</dt><dd>onRequest functions are public URLs. Anyone can call them unless the code verifies the caller.</dd><dt>Fix</dt><dd>Use onCall with enforceAppCheck, or verify an ID token at the top of the handler.</dd><dt>Can be wrong</dt><dd>Webhooks that verify a signature in another file, and endpoints that are public on purpose.</dd>
+<dt>Confidence</dt><dd>low, heuristic</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;firebase.google.com&#47;docs&#47;functions&#47;http-events">https:&#47;&#47;firebase.google.com&#47;docs&#47;functions&#47;http-events</a><br><a href="https:&#47;&#47;firebase.google.com&#47;docs&#47;functions&#47;callable">https:&#47;&#47;firebase.google.com&#47;docs&#47;functions&#47;callable</a></dd></dl>
+</details>
+<details class="rule" id="FPG-FIR-009" data-mod="firebase" data-sev="low">
+<summary><code>FPG-FIR-009</code><span class="sev low">low</span><b>App Check is not set up</b></summary>
+<dl><dt>Why</dt><dd>App Check blocks traffic that does not come from your real app, which limits abuse of your backend and your bill.</dd><dt>Fix</dt><dd>Add firebase_app_check, activate it at start-up, then turn on enforcement in the console.</dd>
+<dt>Confidence</dt><dd>medium, heuristic</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;firebase.google.com&#47;docs&#47;app-check&#47;flutter&#47;default-providers">https:&#47;&#47;firebase.google.com&#47;docs&#47;app-check&#47;flutter&#47;default-providers</a></dd></dl>
+</details>
+<details class="rule" id="FPG-FIR-010" data-mod="firebase" data-sev="high">
+<summary><code>FPG-FIR-010</code><span class="sev high">high</span><b>Firebase emulator used outside debug mode</b></summary>
+<dl><dt>Why</dt><dd>A release build that points at localhost cannot reach Firebase at all.</dd><dt>Fix</dt><dd>Wrap the call in &quot;if (kDebugMode)&quot; or an environment check.</dd><dt>Can be wrong</dt><dd>Calls guarded by your own flag. Any if-statement just above the call lowers the confidence.</dd>
+<dt>Confidence</dt><dd>medium, heuristic</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;firebase.google.com&#47;docs&#47;emulator-suite">https:&#47;&#47;firebase.google.com&#47;docs&#47;emulator-suite</a></dd></dl>
+</details>
+<details class="rule" id="FPG-FIR-011" data-mod="firebase" data-sev="high">
+<summary><code>FPG-FIR-011</code><span class="sev high">high</span><b>Firebase configuration files disagree</b></summary>
+<dl><dt>Why</dt><dd>If the config belongs to another project or app ID, the app talks to the wrong backend, or push and sign-in fail in release.</dd><dt>Fix</dt><dd>Run &quot;flutterfire configure&quot; again for the project you want.</dd><dt>Can be wrong</dt><dd>Flavours that swap config files at build time. Files in flavour folders are not compared.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;firebase.google.com&#47;docs&#47;flutter&#47;setup">https:&#47;&#47;firebase.google.com&#47;docs&#47;flutter&#47;setup</a></dd></dl>
+</details>
+<details class="rule" id="FPG-FIR-012" data-mod="firebase" data-sev="info">
+<summary><code>FPG-FIR-012</code><span class="sev info">info</span><b>Only one Firebase environment</b></summary>
+<dl><dt>Why</dt><dd>With one project for development and production, a test script or a bad rules deploy hits real users.</dd><dt>Fix</dt><dd>Create a second Firebase project and add it with &quot;firebase use --add&quot;, or use Flutter flavours.</dd>
+<dt>Confidence</dt><dd>low, heuristic</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;firebase.google.com&#47;docs&#47;projects&#47;dev-workflows&#47;overview-environments">https:&#47;&#47;firebase.google.com&#47;docs&#47;projects&#47;dev-workflows&#47;overview-environments</a></dd></dl>
+</details>
+<details class="rule" id="FPG-DEP-001" data-mod="dependencies" data-sev="medium">
+<summary><code>FPG-DEP-001</code><span class="sev medium">medium</span><b>pubspec.lock is missing or not committed</b></summary>
+<dl><dt>Why</dt><dd>Without a committed lockfile every machine can build with different package versions, including your release machine.</dd><dt>Fix</dt><dd>Commit pubspec.lock for applications.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;dart.dev&#47;tools&#47;pub&#47;private-files#pubspec-lock">https:&#47;&#47;dart.dev&#47;tools&#47;pub&#47;private-files#pubspec-lock</a></dd></dl>
+</details>
+<details class="rule" id="FPG-DEP-002" data-mod="dependencies" data-sev="high">
+<summary><code>FPG-DEP-002</code><span class="sev high">high</span><b>Lockfile does not match pubspec.yaml</b></summary>
+<dl><dt>Why</dt><dd>The next &quot;pub get&quot; will silently change versions, so what you tested is not what you build.</dd><dt>Fix</dt><dd>Run &quot;flutter pub get&quot; and commit the new pubspec.lock.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;dart.dev&#47;tools&#47;pub&#47;cmd&#47;pub-get#--enforce-lockfile">https:&#47;&#47;dart.dev&#47;tools&#47;pub&#47;cmd&#47;pub-get#--enforce-lockfile</a></dd></dl>
+</details>
+<details class="rule" id="FPG-DEP-003" data-mod="dependencies" data-sev="medium">
+<summary><code>FPG-DEP-003</code><span class="sev medium">medium</span><b>Dependency override in use</b></summary>
+<dl><dt>Why</dt><dd>An override forces a version that other packages say they do not support, and it stays in place long after the reason is gone.</dd><dt>Fix</dt><dd>Remove the override once the packages agree again, or write down the reason in a suppression with an expiry date.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;dart.dev&#47;tools&#47;pub&#47;dependencies#dependency-overrides">https:&#47;&#47;dart.dev&#47;tools&#47;pub&#47;dependencies#dependency-overrides</a></dd></dl>
+</details>
+<details class="rule" id="FPG-DEP-004" data-mod="dependencies" data-sev="medium">
+<summary><code>FPG-DEP-004</code><span class="sev medium">medium</span><b>Dependency without an upper version limit</b></summary>
+<dl><dt>Why</dt><dd>The next upgrade can pull in a breaking major version.</dd><dt>Fix</dt><dd>Use a caret constraint such as ^1.2.3.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;dart.dev&#47;tools&#47;pub&#47;dependencies#version-constraints">https:&#47;&#47;dart.dev&#47;tools&#47;pub&#47;dependencies#version-constraints</a></dd></dl>
+</details>
+<details class="rule" id="FPG-DEP-005" data-mod="dependencies" data-sev="medium">
+<summary><code>FPG-DEP-005</code><span class="sev medium">medium</span><b>Git dependency not pinned to a commit</b></summary>
+<dl><dt>Why</dt><dd>A branch can change at any time. Whoever controls that repository controls code in your app the next time you upgrade.</dd><dt>Fix</dt><dd>Set &quot;ref&quot; to a full commit hash.</dd><dt>Can be wrong</dt><dd>Repositories you own.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;dart.dev&#47;tools&#47;pub&#47;dependencies#git-packages">https:&#47;&#47;dart.dev&#47;tools&#47;pub&#47;dependencies#git-packages</a></dd></dl>
+</details>
+<details class="rule" id="FPG-DEP-006" data-mod="dependencies" data-sev="medium">
+<summary><code>FPG-DEP-006</code><span class="sev medium">medium</span><b>Dart SDK constraint is missing or outdated</b></summary>
+<dl><dt>Why</dt><dd>The SDK constraint decides which language version and which packages you get. Dart 3 and later refuse code without null safety.</dd><dt>Fix</dt><dd>Set &quot;environment: sdk: ^3.x.0&quot; to the SDK you build with.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;dart.dev&#47;tools&#47;pub&#47;pubspec#sdk-constraints">https:&#47;&#47;dart.dev&#47;tools&#47;pub&#47;pubspec#sdk-constraints</a></dd></dl>
+</details>
+<details class="rule" id="FPG-DEP-007" data-mod="dependencies" data-sev="low">
+<summary><code>FPG-DEP-007</code><span class="sev low">low</span><b>Dependency appears to be unused</b></summary>
+<dl><dt>Why</dt><dd>Unused packages add build time, app size and attack surface. Unused plugins also add native code and permissions.</dd><dt>Fix</dt><dd>Run &quot;flutter pub remove &lt;package&gt;&quot; if you do not need it.</dd><dt>Can be wrong</dt><dd>Packages used only through native code, configuration or other packages.</dd>
+<dt>Confidence</dt><dd>low, heuristic</dd>
+</dl>
+</details>
+<details class="rule" id="FPG-DEP-008" data-mod="dependencies" data-sev="low">
+<summary><code>FPG-DEP-008</code><span class="sev low">low</span><b>Development tool listed as an app dependency</b></summary>
+<dl><dt>Why</dt><dd>Tools under &quot;dependencies&quot; constrain the versions your app can use, and their plugins can end up in the release build.</dd><dt>Fix</dt><dd>Move it to dev_dependencies.</dd><dt>Can be wrong</dt><dd>Packages that build tools on top of these.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;dart.dev&#47;tools&#47;pub&#47;dependencies#dev-dependencies">https:&#47;&#47;dart.dev&#47;tools&#47;pub&#47;dependencies#dev-dependencies</a></dd></dl>
+</details>
+<details class="rule" id="FPG-DEP-009" data-mod="dependencies" data-sev="medium">
+<summary><code>FPG-DEP-009</code><span class="sev medium">medium</span><b>Package with a copyleft licence</b></summary>
+<dl><dt>Why</dt><dd>GPL and AGPL code in a closed-source app can oblige you to publish your own source.</dd><dt>Fix</dt><dd>Check the licence with someone qualified, or replace the package. This tool does not give legal advice.</dd><dt>Can be wrong</dt><dd>Open-source apps under a compatible licence, and packages with several licences.</dd>
+<dt>Confidence</dt><dd>medium, heuristic</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;www.gnu.org&#47;licenses&#47;gpl-faq.html">https:&#47;&#47;www.gnu.org&#47;licenses&#47;gpl-faq.html</a></dd></dl>
+</details>
+<details class="rule" id="FPG-DEP-020" data-mod="dependencies" data-sev="high">
+<summary><code>FPG-DEP-020</code><span class="sev high">high</span><b>Package version with a known vulnerability</b></summary>
+<dl><dt>Why</dt><dd>A published advisory covers the exact version in your lockfile. The data is what pub.dev serves from the GitHub Advisory Database.</dd><dt>Fix</dt><dd>Upgrade to a fixed version.</dd><dt>Can be wrong</dt><dd>The advisory may describe a feature you do not use. Read it before you suppress it.</dd>
+<dt>Confidence</dt><dd>high. Needs pub.dev</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;dart.dev&#47;tools&#47;pub&#47;security-advisories">https:&#47;&#47;dart.dev&#47;tools&#47;pub&#47;security-advisories</a><br><a href="https:&#47;&#47;github.com&#47;advisories?query=ecosystem%3Apub">https:&#47;&#47;github.com&#47;advisories?query=ecosystem%3Apub</a></dd></dl>
+</details>
+<details class="rule" id="FPG-DEP-021" data-mod="dependencies" data-sev="medium">
+<summary><code>FPG-DEP-021</code><span class="sev medium">medium</span><b>Discontinued package</b></summary>
+<dl><dt>Why</dt><dd>The publisher has stopped maintaining it. It will not get security fixes or support new Android, iOS or Flutter versions.</dd><dt>Fix</dt><dd>Move to the suggested replacement or a maintained alternative.</dd>
+<dt>Confidence</dt><dd>high. Needs pub.dev</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;dart.dev&#47;tools&#47;pub&#47;publishing#discontinue">https:&#47;&#47;dart.dev&#47;tools&#47;pub&#47;publishing#discontinue</a></dd></dl>
+</details>
+<details class="rule" id="FPG-DEP-022" data-mod="dependencies" data-sev="medium">
+<summary><code>FPG-DEP-022</code><span class="sev medium">medium</span><b>Retracted package version</b></summary>
+<dl><dt>Why</dt><dd>The publisher withdrew this exact version, usually because of a bug.</dd><dt>Fix</dt><dd>Run &quot;flutter pub upgrade &lt;package&gt;&quot;.</dd>
+<dt>Confidence</dt><dd>high. Needs pub.dev</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;dart.dev&#47;tools&#47;pub&#47;publishing#retract">https:&#47;&#47;dart.dev&#47;tools&#47;pub&#47;publishing#retract</a></dd></dl>
+</details>
+<details class="rule" id="FPG-DEP-023" data-mod="dependencies" data-sev="low">
+<summary><code>FPG-DEP-023</code><span class="sev low">low</span><b>Direct dependency is a major version behind</b></summary>
+<dl><dt>Why</dt><dd>Large gaps get harder to close, and fixes are rarely back-ported to old major versions.</dd><dt>Fix</dt><dd>Run &quot;flutter pub outdated&quot; and plan the upgrade.</dd>
+<dt>Confidence</dt><dd>high. Needs pub.dev</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;dart.dev&#47;tools&#47;pub&#47;cmd&#47;pub-outdated">https:&#47;&#47;dart.dev&#47;tools&#47;pub&#47;cmd&#47;pub-outdated</a></dd></dl>
+</details>
+<details class="rule" id="FPG-AND-001" data-mod="platform" data-sev="critical">
+<summary><code>FPG-AND-001</code><span class="sev critical">critical</span><b>Release build is debuggable</b></summary>
+<dl><dt>Why</dt><dd>Anyone with a cable can attach a debugger, read memory and run code as your app. Google Play rejects debuggable uploads.</dd><dt>Fix</dt><dd>Remove android:debuggable and isDebuggable from release settings.</dd>
+<dt>Confidence</dt><dd>high. Android only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;developer.android.com&#47;privacy-and-security&#47;risks&#47;android-debuggable">https:&#47;&#47;developer.android.com&#47;privacy-and-security&#47;risks&#47;android-debuggable</a></dd></dl>
+</details>
+<details class="rule" id="FPG-AND-002" data-mod="platform" data-sev="high">
+<summary><code>FPG-AND-002</code><span class="sev high">high</span><b>Cleartext network traffic allowed</b></summary>
+<dl><dt>Why</dt><dd>Android blocks plain HTTP by default. Switching that off for the whole app also switches it off for every SDK inside it.</dd><dt>Fix</dt><dd>Remove usesCleartextTraffic. If one legacy host needs HTTP, allow only that host in a network security config.</dd><dt>Can be wrong</dt><dd>Apps that talk to devices on the local network.</dd>
+<dt>Confidence</dt><dd>high. Android only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;developer.android.com&#47;privacy-and-security&#47;security-config">https:&#47;&#47;developer.android.com&#47;privacy-and-security&#47;security-config</a><br><a href="https:&#47;&#47;developer.android.com&#47;privacy-and-security&#47;risks&#47;cleartext-communications">https:&#47;&#47;developer.android.com&#47;privacy-and-security&#47;risks&#47;cleartext-communications</a></dd></dl>
+</details>
+<details class="rule" id="FPG-AND-003" data-mod="platform" data-sev="high">
+<summary><code>FPG-AND-003</code><span class="sev high">high</span><b>User-installed certificates are trusted</b></summary>
+<dl><dt>Why</dt><dd>Trusting user certificates lets anyone who can install one on the device intercept HTTPS.</dd><dt>Fix</dt><dd>Move &lt;certificates src=&quot;user&quot;&#47;&gt; into &lt;debug-overrides&gt;.</dd>
+<dt>Confidence</dt><dd>high. Android only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;developer.android.com&#47;privacy-and-security&#47;security-config#TrustingDebugCa">https:&#47;&#47;developer.android.com&#47;privacy-and-security&#47;security-config#TrustingDebugCa</a></dd></dl>
+</details>
+<details class="rule" id="FPG-AND-004" data-mod="platform" data-sev="high">
+<summary><code>FPG-AND-004</code><span class="sev high">high</span><b>Target API level is too low for Google Play</b></summary>
+<dl><dt>Why</dt><dd>Play Console refuses new apps and updates below the current minimum. The date and level are built into the tool with their source.</dd><dt>Fix</dt><dd>Set targetSdk to flutter.targetSdkVersion and upgrade Flutter, or set the level directly and test the behaviour changes.</dd><dt>Can be wrong</dt><dd>Wear OS, Android TV and Automotive apps have lower minimums. Apps that are not on Google Play have none.</dd>
+<dt>Confidence</dt><dd>high. Android only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;developer.android.com&#47;google&#47;play&#47;requirements&#47;target-sdk">https:&#47;&#47;developer.android.com&#47;google&#47;play&#47;requirements&#47;target-sdk</a></dd></dl>
+</details>
+<details class="rule" id="FPG-AND-005" data-mod="platform" data-sev="high">
+<summary><code>FPG-AND-005</code><span class="sev high">high</span><b>Release build is signed with the debug key</b></summary>
+<dl><dt>Why</dt><dd>New Flutter projects sign release builds with the debug key so that &quot;flutter run --release&quot; works. Google Play rejects them.</dd><dt>Fix</dt><dd>Create an upload key, put its details in android&#47;key.properties (not in git) and add a release signing config.</dd><dt>Can be wrong</dt><dd>Builds that are signed later by a CI service.</dd>
+<dt>Confidence</dt><dd>high. Android only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;android#sign-the-app">https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;android#sign-the-app</a></dd></dl>
+</details>
+<details class="rule" id="FPG-AND-006" data-mod="platform" data-sev="critical">
+<summary><code>FPG-AND-006</code><span class="sev critical">critical</span><b>Signing password written in the Gradle file</b></summary>
+<dl><dt>Why</dt><dd>Build files are always committed, so the password is as public as the repository.</dd><dt>Fix</dt><dd>Load the values from android&#47;key.properties or environment variables, then change the password.</dd>
+<dt>Confidence</dt><dd>high. Android only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;android#sign-the-app">https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;android#sign-the-app</a></dd></dl>
+</details>
+<details class="rule" id="FPG-AND-007" data-mod="platform" data-sev="high">
+<summary><code>FPG-AND-007</code><span class="sev high">high</span><b>Permission that Google Play restricts</b></summary>
+<dl><dt>Why</dt><dd>These permissions need a declaration in Play Console, or are limited to certain kinds of app. A missing declaration blocks the release. Plugins can add them without you noticing, so the audit reads plugin manifests too.</dd><dt>Fix</dt><dd>If you do not need it, remove it, including from plugins with &lt;uses-permission android:name=&quot;...&quot; tools:node=&quot;remove&quot;&#47;&gt;. Otherwise complete the declaration.</dd><dt>Can be wrong</dt><dd>Apps whose core feature needs it and is declared.</dd>
+<dt>Confidence</dt><dd>high. Android only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;support.google.com&#47;googleplay&#47;android-developer&#47;answer&#47;9888170">https:&#47;&#47;support.google.com&#47;googleplay&#47;android-developer&#47;answer&#47;9888170</a></dd></dl>
+</details>
+<details class="rule" id="FPG-AND-008" data-mod="platform" data-sev="low">
+<summary><code>FPG-AND-008</code><span class="sev low">low</span><b>Plugin adds a sensitive permission</b></summary>
+<dl><dt>Why</dt><dd>Users see it on the store page and it has to be covered in the Data safety form, yet it appears nowhere in your own manifest.</dd><dt>Fix</dt><dd>If you use the feature, declare the permission yourself so that it is visible in review. If not, remove it with tools:node=&quot;remove&quot;.</dd><dt>Can be wrong</dt><dd>Permissions you already know the plugin needs.</dd>
+<dt>Confidence</dt><dd>high. Android only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;developer.android.com&#47;build&#47;manage-manifests">https:&#47;&#47;developer.android.com&#47;build&#47;manage-manifests</a></dd></dl>
+</details>
+<details class="rule" id="FPG-AND-009" data-mod="platform" data-sev="high">
+<summary><code>FPG-AND-009</code><span class="sev high">high</span><b>INTERNET permission missing in release builds</b></summary>
+<dl><dt>Why</dt><dd>Flutter adds INTERNET to the debug and profile manifests only. The app works while you develop and then has no network in the store version.</dd><dt>Fix</dt><dd>Add &lt;uses-permission android:name=&quot;android.permission.INTERNET&quot;&#47;&gt; to android&#47;app&#47;src&#47;main&#47;AndroidManifest.xml.</dd><dt>Can be wrong</dt><dd>A native library may add the permission. Known ones, such as the Firebase SDKs, are taken into account.</dd>
+<dt>Confidence</dt><dd>medium, heuristic. Android only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;docs.flutter.dev&#47;data-and-backend&#47;networking#platform-notes">https:&#47;&#47;docs.flutter.dev&#47;data-and-backend&#47;networking#platform-notes</a></dd></dl>
+</details>
+<details class="rule" id="FPG-AND-010" data-mod="platform" data-sev="high">
+<summary><code>FPG-AND-010</code><span class="sev high">high</span><b>Placeholder application ID</b></summary>
+<dl><dt>Why</dt><dd>Google Play rejects com.example IDs, and the ID can never change after the first upload.</dd><dt>Fix</dt><dd>Choose an ID based on a domain you own.</dd>
+<dt>Confidence</dt><dd>high. Android only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;developer.android.com&#47;build&#47;configure-app-module#set-application-id">https:&#47;&#47;developer.android.com&#47;build&#47;configure-app-module#set-application-id</a></dd></dl>
+</details>
+<details class="rule" id="FPG-AND-011" data-mod="platform" data-sev="high">
+<summary><code>FPG-AND-011</code><span class="sev high">high</span><b>MainActivity package does not match the namespace</b></summary>
+<dl><dt>Why</dt><dd>Android resolves &quot;.MainActivity&quot; against the namespace. If the class lives in another package, the app crashes when it starts. This often happens after renaming an app by hand.</dd><dt>Fix</dt><dd>Make the package line in MainActivity equal to the namespace.</dd>
+<dt>Confidence</dt><dd>high. Android only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;developer.android.com&#47;build&#47;configure-app-module#set-namespace">https:&#47;&#47;developer.android.com&#47;build&#47;configure-app-module#set-namespace</a></dd></dl>
+</details>
+<details class="rule" id="FPG-AND-012" data-mod="platform" data-sev="medium">
+<summary><code>FPG-AND-012</code><span class="sev medium">medium</span><b>Exported component problem</b></summary>
+<dl><dt>Why</dt><dd>Other apps can start an exported component and send it data. A component with an intent filter but no android:exported does not install on Android 12 and later.</dd><dt>Fix</dt><dd>Set android:exported=&quot;false&quot; unless other apps need it. If they do, protect it with android:permission or validate every input.</dd><dt>Can be wrong</dt><dd>Deep-link and share targets that validate their input.</dd>
+<dt>Confidence</dt><dd>high. Android only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;developer.android.com&#47;privacy-and-security&#47;risks&#47;android-exported">https:&#47;&#47;developer.android.com&#47;privacy-and-security&#47;risks&#47;android-exported</a></dd></dl>
+</details>
+<details class="rule" id="FPG-AND-013" data-mod="platform" data-sev="low">
+<summary><code>FPG-AND-013</code><span class="sev low">low</span><b>App data is included in backups</b></summary>
+<dl><dt>Why</dt><dd>By default Android backs up shared preferences and databases. Tokens can be restored on another device, and secure storage can fail to decrypt after a restore.</dd><dt>Fix</dt><dd>Set android:allowBackup=&quot;false&quot;, or list what to leave out in dataExtractionRules and fullBackupContent.</dd><dt>Can be wrong</dt><dd>Apps that hold nothing private.</dd>
+<dt>Confidence</dt><dd>high. Android only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;developer.android.com&#47;privacy-and-security&#47;risks&#47;backup-best-practices">https:&#47;&#47;developer.android.com&#47;privacy-and-security&#47;risks&#47;backup-best-practices</a></dd></dl>
+</details>
+<details class="rule" id="FPG-AND-014" data-mod="platform" data-sev="low">
+<summary><code>FPG-AND-014</code><span class="sev low">low</span><b>Code shrinking switched off for release</b></summary>
+<dl><dt>Why</dt><dd>Flutter turns R8 on for release builds. Switching it off makes the app larger and easier to reverse-engineer.</dd><dt>Fix</dt><dd>Remove the setting and add keep rules for what breaks.</dd>
+<dt>Confidence</dt><dd>high. Android only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;android#shrink-your-code-with-r8">https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;android#shrink-your-code-with-r8</a></dd></dl>
+</details>
+<details class="rule" id="FPG-AND-015" data-mod="platform" data-sev="medium">
+<summary><code>FPG-AND-015</code><span class="sev medium">medium</span><b>Outdated Gradle setup</b></summary>
+<dl><dt>Why</dt><dd>JCenter was shut down for new packages in 2021 and is read-only, so builds that use it are fragile.</dd><dt>Fix</dt><dd>Replace jcenter() with mavenCentral().</dd>
+<dt>Confidence</dt><dd>high. Android only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;developer.android.com&#47;build&#47;jcenter-migration">https:&#47;&#47;developer.android.com&#47;build&#47;jcenter-migration</a></dd></dl>
+</details>
+<details class="rule" id="FPG-AND-016" data-mod="platform" data-sev="low">
+<summary><code>FPG-AND-016</code><span class="sev low">low</span><b>Version is fixed in the Gradle file</b></summary>
+<dl><dt>Why</dt><dd>The version in pubspec.yaml and --build-number are ignored, so Android and iOS drift apart and uploads fail with a duplicate version code.</dd><dt>Fix</dt><dd>Use flutter.versionCode and flutter.versionName.</dd>
+<dt>Confidence</dt><dd>high. Android only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;android#update-the-apps-version-number">https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;android#update-the-apps-version-number</a></dd></dl>
+</details>
+<details class="rule" id="FPG-IOS-001" data-mod="platform" data-sev="high">
+<summary><code>FPG-IOS-001</code><span class="sev high">high</span><b>App Transport Security switched off</b></summary>
+<dl><dt>Why</dt><dd>NSAllowsArbitraryLoads permits unencrypted traffic to any host, and App Review can ask you to justify it.</dd><dt>Fix</dt><dd>Remove it. For one legacy host, use an NSExceptionDomains entry instead.</dd><dt>Can be wrong</dt><dd>Apps that must open arbitrary user-supplied URLs.</dd>
+<dt>Confidence</dt><dd>high. iOS only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;developer.apple.com&#47;documentation&#47;bundleresources&#47;information-property-list&#47;nsapptransportsecurity">https:&#47;&#47;developer.apple.com&#47;documentation&#47;bundleresources&#47;information-property-list&#47;nsapptransportsecurity</a></dd></dl>
+</details>
+<details class="rule" id="FPG-IOS-002" data-mod="platform" data-sev="high">
+<summary><code>FPG-IOS-002</code><span class="sev high">high</span><b>Usage description missing for a plugin</b></summary>
+<dl><dt>Why</dt><dd>iOS ends the app the moment it touches a protected resource without a usage description, and App Store Connect rejects uploads (ITMS-90683) even if your Dart code never calls that feature. The audit reads the native source of your plugins to find out.</dd><dt>Fix</dt><dd>Add the key to ios&#47;Runner&#47;Info.plist with a sentence that says why your app needs it.</dd><dt>Can be wrong</dt><dd>Plugins that switch features off at compile time. permission_handler works that way and is skipped.</dd>
+<dt>Confidence</dt><dd>medium, heuristic. iOS only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;developer.apple.com&#47;documentation&#47;uikit&#47;requesting-access-to-protected-resources">https:&#47;&#47;developer.apple.com&#47;documentation&#47;uikit&#47;requesting-access-to-protected-resources</a></dd></dl>
+</details>
+<details class="rule" id="FPG-IOS-003" data-mod="platform" data-sev="high">
+<summary><code>FPG-IOS-003</code><span class="sev high">high</span><b>Usage description is empty or a placeholder</b></summary>
+<dl><dt>Why</dt><dd>App Review rejects vague purpose strings (guideline 5.1.1), and an empty one counts as missing.</dd><dt>Fix</dt><dd>Say what the app does with the data, from the user&#39;s view.</dd>
+<dt>Confidence</dt><dd>high. iOS only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;developer.apple.com&#47;app-store&#47;review&#47;guidelines&#47;#data-collection-and-storage">https:&#47;&#47;developer.apple.com&#47;app-store&#47;review&#47;guidelines&#47;#data-collection-and-storage</a></dd></dl>
+</details>
+<details class="rule" id="FPG-IOS-004" data-mod="platform" data-sev="high">
+<summary><code>FPG-IOS-004</code><span class="sev high">high</span><b>Placeholder bundle identifier</b></summary>
+<dl><dt>Why</dt><dd>com.example identifiers cannot be registered with Apple.</dd><dt>Fix</dt><dd>Set PRODUCT_BUNDLE_IDENTIFIER in Xcode to an ID you own.</dd>
+<dt>Confidence</dt><dd>high. iOS only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;ios#register-a-bundle-id">https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;ios#register-a-bundle-id</a></dd></dl>
+</details>
+<details class="rule" id="FPG-IOS-005" data-mod="platform" data-sev="medium">
+<summary><code>FPG-IOS-005</code><span class="sev medium">medium</span><b>iOS deployment targets disagree</b></summary>
+<dl><dt>Why</dt><dd>If the Podfile and the Xcode project ask for different iOS versions, pods may use APIs that older devices do not have.</dd><dt>Fix</dt><dd>Use the same version in ios&#47;Podfile and in the Runner project.</dd>
+<dt>Confidence</dt><dd>high. iOS only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;docs.flutter.dev&#47;reference&#47;supported-platforms">https:&#47;&#47;docs.flutter.dev&#47;reference&#47;supported-platforms</a></dd></dl>
+</details>
+<details class="rule" id="FPG-IOS-006" data-mod="platform" data-sev="medium">
+<summary><code>FPG-IOS-006</code><span class="sev medium">medium</span><b>Privacy manifest missing or incomplete</b></summary>
+<dl><dt>Why</dt><dd>Since 1 May 2024 App Store Connect refuses apps whose own code uses &quot;required reason&quot; APIs, such as UserDefaults, without declaring why. Plugins bring their own manifests.</dd><dt>Fix</dt><dd>Add ios&#47;Runner&#47;PrivacyInfo.xcprivacy in Xcode and list each API category with a reason.</dd><dt>Can be wrong</dt><dd>Code behind a build flag that never ships.</dd>
+<dt>Confidence</dt><dd>medium, heuristic. iOS only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;developer.apple.com&#47;documentation&#47;bundleresources&#47;describing-use-of-required-reason-api">https:&#47;&#47;developer.apple.com&#47;documentation&#47;bundleresources&#47;describing-use-of-required-reason-api</a></dd></dl>
+</details>
+<details class="rule" id="FPG-IOS-007" data-mod="platform" data-sev="high">
+<summary><code>FPG-IOS-007</code><span class="sev high">high</span><b>Risky iOS entitlement</b></summary>
+<dl><dt>Why</dt><dd>get-task-allow lets other processes attach to the app. App Store builds with it are rejected.</dd><dt>Fix</dt><dd>Remove it. Xcode adds it to development builds by itself.</dd>
+<dt>Confidence</dt><dd>high. iOS only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;developer.apple.com&#47;documentation&#47;bundleresources&#47;entitlements">https:&#47;&#47;developer.apple.com&#47;documentation&#47;bundleresources&#47;entitlements</a></dd></dl>
+</details>
+<details class="rule" id="FPG-IOS-008" data-mod="platform" data-sev="low">
+<summary><code>FPG-IOS-008</code><span class="sev low">low</span><b>Version is fixed in Info.plist</b></summary>
+<dl><dt>Why</dt><dd>The version in pubspec.yaml is ignored, so the next upload fails with a duplicate build number.</dd><dt>Fix</dt><dd>Use $(FLUTTER_BUILD_NAME) and $(FLUTTER_BUILD_NUMBER).</dd>
+<dt>Confidence</dt><dd>high. iOS only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;ios#update-the-apps-build-and-version-numbers">https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;ios#update-the-apps-build-and-version-numbers</a></dd></dl>
+</details>
+<details class="rule" id="FPG-IOS-009" data-mod="platform" data-sev="info">
+<summary><code>FPG-IOS-009</code><span class="sev info">info</span><b>Export compliance is not declared</b></summary>
+<dl><dt>Why</dt><dd>Without ITSAppUsesNonExemptEncryption, App Store Connect asks the encryption question for every build before TestFlight can start.</dd><dt>Fix</dt><dd>If you only use HTTPS and system encryption, set ITSAppUsesNonExemptEncryption to false in Info.plist.</dd>
+<dt>Confidence</dt><dd>high. iOS only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;developer.apple.com&#47;documentation&#47;security&#47;complying-with-encryption-export-regulations">https:&#47;&#47;developer.apple.com&#47;documentation&#47;security&#47;complying-with-encryption-export-regulations</a></dd></dl>
+</details>
+<details class="rule" id="FPG-IOS-010" data-mod="platform" data-sev="low">
+<summary><code>FPG-IOS-010</code><span class="sev low">low</span><b>App documents are visible to the user&#39;s computer</b></summary>
+<dl><dt>Why</dt><dd>UIFileSharingEnabled exposes the Documents folder, where Flutter apps often keep databases.</dd><dt>Fix</dt><dd>Remove it, or keep private files in the application support directory.</dd><dt>Can be wrong</dt><dd>Apps that share documents on purpose.</dd>
+<dt>Confidence</dt><dd>high. iOS only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;developer.apple.com&#47;documentation&#47;bundleresources&#47;information-property-list&#47;uifilesharingenabled">https:&#47;&#47;developer.apple.com&#47;documentation&#47;bundleresources&#47;information-property-list&#47;uifilesharingenabled</a></dd></dl>
+</details>
+<details class="rule" id="FPG-MAC-001" data-mod="platform" data-sev="high">
+<summary><code>FPG-MAC-001</code><span class="sev high">high</span><b>macOS release build cannot use the network</b></summary>
+<dl><dt>Why</dt><dd>The sandbox blocks outgoing connections unless the app has the network.client entitlement. New Flutter projects do not add it.</dd><dt>Fix</dt><dd>Add com.apple.security.network.client to Release.entitlements and DebugProfile.entitlements.</dd>
+<dt>Confidence</dt><dd>medium, heuristic. macOS only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;docs.flutter.dev&#47;platform-integration&#47;macos&#47;building#setting-up-entitlements">https:&#47;&#47;docs.flutter.dev&#47;platform-integration&#47;macos&#47;building#setting-up-entitlements</a></dd></dl>
+</details>
+<details class="rule" id="FPG-MAC-002" data-mod="platform" data-sev="medium">
+<summary><code>FPG-MAC-002</code><span class="sev medium">medium</span><b>macOS hardening switched off</b></summary>
+<dl><dt>Why</dt><dd>The Mac App Store requires the sandbox. The other entitlements weaken protection against injected code.</dd><dt>Fix</dt><dd>Turn the sandbox on and remove exceptions you do not need.</dd><dt>Can be wrong</dt><dd>Apps distributed outside the Mac App Store that need full disk or process access.</dd>
+<dt>Confidence</dt><dd>high. macOS only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;developer.apple.com&#47;documentation&#47;security&#47;app-sandbox">https:&#47;&#47;developer.apple.com&#47;documentation&#47;security&#47;app-sandbox</a></dd></dl>
+</details>
+<details class="rule" id="FPG-MAC-003" data-mod="platform" data-sev="medium">
+<summary><code>FPG-MAC-003</code><span class="sev medium">medium</span><b>Placeholder macOS app information</b></summary>
+<dl><dt>Why</dt><dd>com.example shows up in the About window and cannot be notarised under your team.</dd><dt>Fix</dt><dd>Edit macos&#47;Runner&#47;Configs&#47;AppInfo.xcconfig.</dd>
+<dt>Confidence</dt><dd>high. macOS only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;macos">https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;macos</a></dd></dl>
+</details>
+<details class="rule" id="FPG-WEB-001" data-mod="platform" data-sev="low">
+<summary><code>FPG-WEB-001</code><span class="sev low">low</span><b>Default web app metadata</b></summary>
+<dl><dt>Why</dt><dd>&quot;A new Flutter project.&quot; is what search engines, link previews and the install prompt show.</dd><dt>Fix</dt><dd>Edit the description in web&#47;index.html and web&#47;manifest.json.</dd>
+<dt>Confidence</dt><dd>high. Web only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;web">https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;web</a></dd></dl>
+</details>
+<details class="rule" id="FPG-WEB-002" data-mod="platform" data-sev="high">
+<summary><code>FPG-WEB-002</code><span class="sev high">high</span><b>Insecure or unverified script in index.html</b></summary>
+<dl><dt>Why</dt><dd>A script from another host runs with full access to your page. Over HTTP anyone on the network can replace it. Without an integrity hash, so can whoever controls that host.</dd><dt>Fix</dt><dd>Use https:&#47;&#47; and add integrity and crossorigin attributes, or host the file yourself.</dd><dt>Can be wrong</dt><dd>Scripts that change by design, such as Google Maps or payment SDKs, cannot use an integrity hash and are not reported.</dd>
+<dt>Confidence</dt><dd>high. Web only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;developer.mozilla.org&#47;en-US&#47;docs&#47;Web&#47;Security&#47;Subresource_Integrity">https:&#47;&#47;developer.mozilla.org&#47;en-US&#47;docs&#47;Web&#47;Security&#47;Subresource_Integrity</a></dd></dl>
+</details>
+<details class="rule" id="FPG-WIN-001" data-mod="platform" data-sev="medium">
+<summary><code>FPG-WIN-001</code><span class="sev medium">medium</span><b>Placeholder Windows file information</b></summary>
+<dl><dt>Why</dt><dd>Windows shows this in file properties, in the UAC prompt and in SmartScreen warnings.</dd><dt>Fix</dt><dd>Set CompanyName and LegalCopyright in windows&#47;runner&#47;Runner.rc.</dd>
+<dt>Confidence</dt><dd>high. Windows only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;docs.flutter.dev&#47;platform-integration&#47;windows&#47;building">https:&#47;&#47;docs.flutter.dev&#47;platform-integration&#47;windows&#47;building</a></dd></dl>
+</details>
+<details class="rule" id="FPG-LIN-001" data-mod="platform" data-sev="medium">
+<summary><code>FPG-LIN-001</code><span class="sev medium">medium</span><b>Placeholder Linux application ID</b></summary>
+<dl><dt>Why</dt><dd>The desktop uses the ID to match windows, icons and .desktop files, and Flathub and Snap require a real one.</dd><dt>Fix</dt><dd>Set APPLICATION_ID in linux&#47;CMakeLists.txt.</dd>
+<dt>Confidence</dt><dd>high. Linux only</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;linux">https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;linux</a></dd></dl>
+</details>
+<details class="rule" id="FPG-QLT-001" data-mod="codeQuality" data-sev="medium">
+<summary><code>FPG-QLT-001</code><span class="sev medium">medium</span><b>No lint rules configured</b></summary>
+<dl><dt>Why</dt><dd>Without analysis_options.yaml the analyzer reports only errors and misses unawaited futures, leaked contexts and similar bugs.</dd><dt>Fix</dt><dd>Add flutter_lints and &quot;include: package:flutter_lints&#47;flutter.yaml&quot;.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;dart.dev&#47;tools&#47;analysis">https:&#47;&#47;dart.dev&#47;tools&#47;analysis</a></dd></dl>
+</details>
+<details class="rule" id="FPG-QLT-002" data-mod="codeQuality" data-sev="info">
+<summary><code>FPG-QLT-002</code><span class="sev info">info</span><b>TODO and FIXME comments</b></summary>
+<dl><dt>Why</dt><dd>A summary, so that unfinished work is a decision and not a surprise.</dd><dt>Fix</dt><dd>Finish the work or move it to your issue tracker.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;dart.dev&#47;tools&#47;linter-rules&#47;flutter_style_todos">https:&#47;&#47;dart.dev&#47;tools&#47;linter-rules&#47;flutter_style_todos</a></dd></dl>
+</details>
+<details class="rule" id="FPG-QLT-003" data-mod="codeQuality" data-sev="low">
+<summary><code>FPG-QLT-003</code><span class="sev low">low</span><b>Very large source file</b></summary>
+<dl><dt>Why</dt><dd>Large files are hard to review and test, and cause merge conflicts.</dd><dt>Fix</dt><dd>Split it by responsibility. Change the limit with code_quality.max_file_lines.</dd><dt>Can be wrong</dt><dd>Files that are mostly data.</dd>
+<dt>Confidence</dt><dd>low, heuristic</dd>
+</dl>
+</details>
+<details class="rule" id="FPG-QLT-004" data-mod="codeQuality" data-sev="low">
+<summary><code>FPG-QLT-004</code><span class="sev low">low</span><b>print() in app code</b></summary>
+<dl><dt>Why</dt><dd>print() also writes to the device log in release builds.</dd><dt>Fix</dt><dd>Use a logger with levels, or debugPrint inside &quot;if (kDebugMode)&quot;. The avoid_print lint catches new ones.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;dart.dev&#47;tools&#47;linter-rules&#47;avoid_print">https:&#47;&#47;dart.dev&#47;tools&#47;linter-rules&#47;avoid_print</a></dd></dl>
+</details>
+<details class="rule" id="FPG-QLT-005" data-mod="codeQuality" data-sev="low">
+<summary><code>FPG-QLT-005</code><span class="sev low">low</span><b>File that nothing imports</b></summary>
+<dl><dt>Why</dt><dd>Dead files mislead readers and still cost analysis time.</dd><dt>Fix</dt><dd>Delete it, or import it where it belongs.</dd><dt>Can be wrong</dt><dd>Extra entry points and files used only by code generation. Every file with a main() counts as an entry point.</dd>
+<dt>Confidence</dt><dd>low, heuristic</dd>
+</dl>
+</details>
+<details class="rule" id="FPG-QLT-010" data-mod="codeQuality" data-sev="medium">
+<summary><code>FPG-QLT-010</code><span class="sev medium">medium</span><b>Dart analyzer reports problems</b></summary>
+<dl><dt>Why</dt><dd>Errors and warnings from &quot;dart analyze&quot; are the cheapest bugs to fix.</dd><dt>Fix</dt><dd>Run &quot;dart analyze&quot; and fix what it lists.</dd>
+<dt>Confidence</dt><dd>high. Needs --run-tools</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;dart.dev&#47;tools&#47;dart-analyze">https:&#47;&#47;dart.dev&#47;tools&#47;dart-analyze</a></dd></dl>
+</details>
+<details class="rule" id="FPG-QLT-011" data-mod="codeQuality" data-sev="low">
+<summary><code>FPG-QLT-011</code><span class="sev low">low</span><b>Files are not formatted</b></summary>
+<dl><dt>Why</dt><dd>Consistent formatting keeps reviews about the code.</dd><dt>Fix</dt><dd>Run &quot;dart format .&quot;.</dd>
+<dt>Confidence</dt><dd>high. Needs --run-tools</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;dart.dev&#47;tools&#47;dart-format">https:&#47;&#47;dart.dev&#47;tools&#47;dart-format</a></dd></dl>
+</details>
+<details class="rule" id="FPG-TST-001" data-mod="codeQuality" data-sev="medium">
+<summary><code>FPG-TST-001</code><span class="sev medium">medium</span><b>No automated tests</b></summary>
+<dl><dt>Why</dt><dd>Without tests, every release depends on someone remembering to click through the app.</dd><dt>Fix</dt><dd>Start with one widget test for your most important screen.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;docs.flutter.dev&#47;testing&#47;overview">https:&#47;&#47;docs.flutter.dev&#47;testing&#47;overview</a></dd></dl>
+</details>
+<details class="rule" id="FPG-TST-002" data-mod="codeQuality" data-sev="medium">
+<summary><code>FPG-TST-002</code><span class="sev medium">medium</span><b>Test coverage below your target</b></summary>
+<dl><dt>Why</dt><dd>You set the target. The audit reads an existing coverage file and never runs your tests, because that would execute project code.</dd><dt>Fix</dt><dd>Run &quot;flutter test --coverage&quot; before the audit and add tests.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;docs.flutter.dev&#47;testing&#47;code-coverage">https:&#47;&#47;docs.flutter.dev&#47;testing&#47;code-coverage</a></dd></dl>
+</details>
+<details class="rule" id="FPG-REL-001" data-mod="releaseReadiness" data-sev="medium">
+<summary><code>FPG-REL-001</code><span class="sev medium">medium</span><b>App version is missing or incomplete</b></summary>
+<dl><dt>Why</dt><dd>Both stores need a version name and a build number that rises with every upload. Flutter reads them from pubspec.yaml.</dd><dt>Fix</dt><dd>Use the form &quot;version: 1.4.2+37&quot;.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;android#update-the-apps-version-number">https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;android#update-the-apps-version-number</a></dd></dl>
+</details>
+<details class="rule" id="FPG-REL-002" data-mod="releaseReadiness" data-sev="high">
+<summary><code>FPG-REL-002</code><span class="sev high">high</span><b>Default launcher icon</b></summary>
+<dl><dt>Why</dt><dd>The app still has the Flutter template icon. App Review treats that as an unfinished app, and users cannot recognise it.</dd><dt>Fix</dt><dd>Replace the icons, for example with flutter_launcher_icons.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;android#add-a-launcher-icon">https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;android#add-a-launcher-icon</a><br><a href="https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;ios#add-an-app-icon">https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;ios#add-an-app-icon</a></dd></dl>
+</details>
+<details class="rule" id="FPG-REL-003" data-mod="releaseReadiness" data-sev="low">
+<summary><code>FPG-REL-003</code><span class="sev low">low</span><b>App could be published to pub.dev by accident</b></summary>
+<dl><dt>Why</dt><dd>Without &quot;publish_to: none&quot;, one mistyped command uploads your source to pub.dev, where versions cannot be deleted.</dd><dt>Fix</dt><dd>Add &quot;publish_to: none&quot; to pubspec.yaml.</dd>
+<dt>Confidence</dt><dd>high</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;dart.dev&#47;tools&#47;pub&#47;pubspec#publish_to">https:&#47;&#47;dart.dev&#47;tools&#47;pub&#47;pubspec#publish_to</a></dd></dl>
+</details>
+<details class="rule" id="FPG-REL-004" data-mod="releaseReadiness" data-sev="low">
+<summary><code>FPG-REL-004</code><span class="sev low">low</span><b>App name shown to users looks like a package name</b></summary>
+<dl><dt>Why</dt><dd>The label under the icon is still the Dart package name.</dd><dt>Fix</dt><dd>Set android:label in AndroidManifest.xml and CFBundleDisplayName in Info.plist.</dd><dt>Can be wrong</dt><dd>Apps whose real name is one lower-case word.</dd>
+<dt>Confidence</dt><dd>medium, heuristic</dd>
+<dt>Sources</dt><dd><a href="https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;android#review-the-app-manifest">https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;android#review-the-app-manifest</a></dd></dl>
+</details>
+<details class="rule" id="FPG-CFG-002" data-mod="releaseReadiness" data-sev="low">
+<summary><code>FPG-CFG-002</code><span class="sev low">low</span><b>Expired or unused suppression</b></summary>
+<dl><dt>Why</dt><dd>Suppressions are decisions with a shelf life. An expired one no longer hides anything, and this finding reminds you to decide again.</dd><dt>Fix</dt><dd>Fix the original finding, or renew the entry with a new date.</dd>
+<dt>Confidence</dt><dd>high</dd>
+</dl>
+</details>
+</div>
+</section>
+
+</main>
+<footer><div class="wrap">
+<p>Created and maintained by Shiraz Ahmed, <a href="https://zsproapps.in">ZS ProApps</a>. MIT licence.</p>
+<p>This is an independent project. It is not affiliated with, endorsed by or sponsored by Google or the Flutter team. Flutter is a trademark of Google LLC.</p>
+</div></footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

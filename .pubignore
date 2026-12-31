@@ -1,0 +1,13 @@
+.dart_tool/
+build/
+coverage/
+/pubspec.lock
+.env
+.DS_Store
+.idea/
+.vscode/
+*.iml
+/website/
+/doc/images/
+/.github/
+/action.yml

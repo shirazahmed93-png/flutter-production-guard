@@ -1,0 +1,92 @@
+name: Flutter Production Guard
+description: Audits a Flutter project for secrets, Firebase rules, plugin permissions, dependencies and store readiness.
+author: Shiraz Ahmed, ZS ProApps
+branding:
+  icon: check-square
+  color: blue
+
+inputs:
+  path:
+    description: Project directory.
+    default: .
+  version:
+    description: Version of the pub.dev package, for example 0.1.0. Empty means the latest.
+    default: ''
+  source:
+    description: Local checkout to run instead of the published package. For testing.
+    default: ''
+  fail-on:
+    description: Lowest severity that fails the job (critical, high, medium, low, info, none). Empty uses the project configuration.
+    default: ''
+  strict:
+    description: Fail on medium findings and on checks that could not run.
+    default: 'false'
+  offline:
+    description: Do not contact pub.dev for advisories.
+    default: 'false'
+  ignore-config:
+    description: Ignore the configuration and baseline in the project.
+    default: 'false'
+  sarif-prefix:
+    description: Path of the project inside the repository, if it is not the root.
+    default: ''
+
+outputs:
+  sarif:
+    description: Path of the SARIF report.
+    value: ${{ steps.reports.outputs.sarif }}
+  html:
+    description: Path of the HTML report.
+    value: ${{ steps.reports.outputs.html }}
+
+runs:
+  using: composite
+  steps:
+    - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+    # Inputs go through the environment, never straight into the script.
+    - name: Install
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        SOURCE: ${{ inputs.source }}
+      run: |
+        if [ -n "$SOURCE" ]; then
+          dart pub global activate --source path "$SOURCE"
+        else
+          dart pub global activate flutter_production_guard $VERSION
+        fi
+    - name: Write reports
+      id: reports
+      shell: bash
+      env:
+        PROJECT: ${{ inputs.path }}
+        OFFLINE: ${{ inputs.offline }}
+        BARE: ${{ inputs.ignore-config }}
+        PREFIX: ${{ inputs.sarif-prefix }}
+      run: |
+        out="$RUNNER_TEMP/flutter_guard"
+        mkdir -p "$out"
+        guard() { dart pub global run flutter_production_guard:flutter_guard "$@"; }
+        args=(--path "$PROJECT")
+        [ "$OFFLINE" = true ] && args+=(--offline)
+        [ "$BARE" = true ] && args+=(--ignore-config)
+        guard report --format html --output "$out/report.html" "${args[@]}"
+        guard report --format sarif --sarif-prefix "$PREFIX" --output "$out/report.sarif" "${args[@]}"
+        guard report --format markdown --output - "${args[@]}" >> "$GITHUB_STEP_SUMMARY"
+        echo "html=$out/report.html" >> "$GITHUB_OUTPUT"
+        echo "sarif=$out/report.sarif" >> "$GITHUB_OUTPUT"
+    - name: Audit
+      shell: bash
+      env:
+        PROJECT: ${{ inputs.path }}
+        OFFLINE: ${{ inputs.offline }}
+        BARE: ${{ inputs.ignore-config }}
+        STRICT: ${{ inputs.strict }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        args=(--path "$PROJECT" --ci)
+        [ "$OFFLINE" = true ] && args+=(--offline)
+        [ "$BARE" = true ] && args+=(--ignore-config)
+        [ "$STRICT" = true ] && args+=(--strict)
+        [ -n "$FAIL_ON" ] && args+=(--fail-on "$FAIL_ON")
+        dart pub global run flutter_production_guard:flutter_guard audit "${args[@]}"

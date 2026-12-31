@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flutter Production Guard: Find what breaks a Flutter release</title>
+<meta name="description" content="Flutter Production Guard audits your Flutter app for leaked secrets, open Firebase rules, plugin permissions and store requirements. Local-first and open source.">
+<meta property="og:title" content="Flutter Production Guard: Find what breaks a Flutter release">
+<meta property="og:description" content="Flutter Production Guard audits your Flutter app for leaked secrets, open Firebase rules, plugin permissions and store requirements. Local-first and open source.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/social-preview.png">
+<meta name="theme-color" content="#0a1430">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap"><nav class="nav" aria-label="Main">
+<a class="home" href="index.html"><img src="assets/logo.svg" alt="" width="32" height="32">Flutter Production Guard</a>
+<a href="install.html">Install</a>
+<a href="rules.html">Rules</a>
+<a href="report.html">Sample report</a>
+<a href="contribute.html">Contribute</a>
+<a href="https://github.com/shirazahmed93-png/flutter-production-guard">GitHub</a>
+</nav></header>
+<main id="main">
+<div class="wrap hero">
+<h1>Find what breaks your release before the store does.</h1>
+<p class="lede">One command audits your Flutter app for leaked secrets, open Firebase rules, permissions your plugins added, and store requirements. It runs on your machine and never edits your code.</p>
+<div class="command"><code>dart pub global activate flutter_production_guard</code><button type="button" data-copy="dart pub global activate flutter_production_guard">Copy</button></div>
+</div>
+<section class="wrap" aria-labelledby="h-strip">
+<h2 id="h-strip">87 checks, one square each</h2>
+<ul class="strip" id="strip">
+<li><a class="critical" href="rules.html#FPG-AND-001" aria-label="FPG-AND-001: Release build is debuggable" data-id="FPG-AND-001" data-title="Release build is debuggable" data-sev="critical"></a></li>
+<li><a class="critical" href="rules.html#FPG-AND-006" aria-label="FPG-AND-006: Signing password written in the Gradle file" data-id="FPG-AND-006" data-title="Signing password written in the Gradle file" data-sev="critical"></a></li>
+<li><a class="critical" href="rules.html#FPG-FIR-001" aria-label="FPG-FIR-001: Security rules allow public access" data-id="FPG-FIR-001" data-title="Security rules allow public access" data-sev="critical"></a></li>
+<li><a class="critical" href="rules.html#FPG-FIR-002" aria-label="FPG-FIR-002: Security rules are still in test mode" data-id="FPG-FIR-002" data-title="Security rules are still in test mode" data-sev="critical"></a></li>
+<li><a class="critical" href="rules.html#FPG-FIR-004" aria-label="FPG-FIR-004: Realtime Database rules allow public access" data-id="FPG-FIR-004" data-title="Realtime Database rules allow public access" data-sev="critical"></a></li>
+<li><a class="critical" href="rules.html#FPG-FIR-005" aria-label="FPG-FIR-005: Service account key in the project" data-id="FPG-FIR-005" data-title="Service account key in the project" data-sev="critical"></a></li>
+<li><a class="critical" href="rules.html#FPG-SEC-001" aria-label="FPG-SEC-001: Provider credential in a project file" data-id="FPG-SEC-001" data-title="Provider credential in a project file" data-sev="critical"></a></li>
+<li><a class="critical" href="rules.html#FPG-SEC-002" aria-label="FPG-SEC-002: Private key in a project file" data-id="FPG-SEC-002" data-title="Private key in a project file" data-sev="critical"></a></li>
+<li><a class="critical" href="rules.html#FPG-SEC-004" aria-label="FPG-SEC-004: Signing credential in the repository" data-id="FPG-SEC-004" data-title="Signing credential in the repository" data-sev="critical"></a></li>
+<li><a class="critical" href="rules.html#FPG-SEC-011" aria-label="FPG-SEC-011: TLS certificate check disabled" data-id="FPG-SEC-011" data-title="TLS certificate check disabled" data-sev="critical"></a></li>
+<li><a class="high" href="rules.html#FPG-AND-002" aria-label="FPG-AND-002: Cleartext network traffic allowed" data-id="FPG-AND-002" data-title="Cleartext network traffic allowed" data-sev="high"></a></li>
+<li><a class="high" href="rules.html#FPG-AND-003" aria-label="FPG-AND-003: User-installed certificates are trusted" data-id="FPG-AND-003" data-title="User-installed certificates are trusted" data-sev="high"></a></li>
+<li><a class="high" href="rules.html#FPG-AND-004" aria-label="FPG-AND-004: Target API level is too low for Google Play" data-id="FPG-AND-004" data-title="Target API level is too low for Google Play" data-sev="high"></a></li>
+<li><a class="high" href="rules.html#FPG-AND-005" aria-label="FPG-AND-005: Release build is signed with the debug key" data-id="FPG-AND-005" data-title="Release build is signed with the debug key" data-sev="high"></a></li>
+<li><a class="high" href="rules.html#FPG-AND-007" aria-label="FPG-AND-007: Permission that Google Play restricts" data-id="FPG-AND-007" data-title="Permission that Google Play restricts" data-sev="high"></a></li>
+<li><a class="high" href="rules.html#FPG-AND-009" aria-label="FPG-AND-009: INTERNET permission missing in release builds" data-id="FPG-AND-009" data-title="INTERNET permission missing in release builds" data-sev="high"></a></li>
+<li><a class="high" href="rules.html#FPG-AND-010" aria-label="FPG-AND-010: Placeholder application ID" data-id="FPG-AND-010" data-title="Placeholder application ID" data-sev="high"></a></li>
+<li><a class="high" href="rules.html#FPG-AND-011" aria-label="FPG-AND-011: MainActivity package does not match the namespace" data-id="FPG-AND-011" data-title="MainActivity package does not match the namespace" data-sev="high"></a></li>
+<li><a class="high" href="rules.html#FPG-DEP-002" aria-label="FPG-DEP-002: Lockfile does not match pubspec.yaml" data-id="FPG-DEP-002" data-title="Lockfile does not match pubspec.yaml" data-sev="high"></a></li>
+<li><a class="high" href="rules.html#FPG-DEP-020" aria-label="FPG-DEP-020: Package version with a known vulnerability" data-id="FPG-DEP-020" data-title="Package version with a known vulnerability" data-sev="high"></a></li>
+<li><a class="high" href="rules.html#FPG-FIR-003" aria-label="FPG-FIR-003: Any signed-in user can reach every document" data-id="FPG-FIR-003" data-title="Any signed-in user can reach every document" data-sev="high"></a></li>
+<li><a class="high" href="rules.html#FPG-FIR-007" aria-label="FPG-FIR-007: Cloud Functions use a retired Node.js version" data-id="FPG-FIR-007" data-title="Cloud Functions use a retired Node.js version" data-sev="high"></a></li>
+<li><a class="high" href="rules.html#FPG-FIR-010" aria-label="FPG-FIR-010: Firebase emulator used outside debug mode" data-id="FPG-FIR-010" data-title="Firebase emulator used outside debug mode" data-sev="high"></a></li>
+<li><a class="high" href="rules.html#FPG-FIR-011" aria-label="FPG-FIR-011: Firebase configuration files disagree" data-id="FPG-FIR-011" data-title="Firebase configuration files disagree" data-sev="high"></a></li>
+<li><a class="high" href="rules.html#FPG-IOS-001" aria-label="FPG-IOS-001: App Transport Security switched off" data-id="FPG-IOS-001" data-title="App Transport Security switched off" data-sev="high"></a></li>
+<li><a class="high" href="rules.html#FPG-IOS-002" aria-label="FPG-IOS-002: Usage description missing for a plugin" data-id="FPG-IOS-002" data-title="Usage description missing for a plugin" data-sev="high"></a></li>
+<li><a class="high" href="rules.html#FPG-IOS-003" aria-label="FPG-IOS-003: Usage description is empty or a placeholder" data-id="FPG-IOS-003" data-title="Usage description is empty or a placeholder" data-sev="high"></a></li>
+<li><a class="high" href="rules.html#FPG-IOS-004" aria-label="FPG-IOS-004: Placeholder bundle identifier" data-id="FPG-IOS-004" data-title="Placeholder bundle identifier" data-sev="high"></a></li>
+<li><a class="high" href="rules.html#FPG-IOS-007" aria-label="FPG-IOS-007: Risky iOS entitlement" data-id="FPG-IOS-007" data-title="Risky iOS entitlement" data-sev="high"></a></li>
+<li><a class="high" href="rules.html#FPG-MAC-001" aria-label="FPG-MAC-001: macOS release build cannot use the network" data-id="FPG-MAC-001" data-title="macOS release build cannot use the network" data-sev="high"></a></li>
+<li><a class="high" href="rules.html#FPG-REL-002" aria-label="FPG-REL-002: Default launcher icon" data-id="FPG-REL-002" data-title="Default launcher icon" data-sev="high"></a></li>
+<li><a class="high" href="rules.html#FPG-SEC-003" aria-label="FPG-SEC-003: Hardcoded value in a secret-looking variable" data-id="FPG-SEC-003" data-title="Hardcoded value in a secret-looking variable" data-sev="high"></a></li>
+<li><a class="high" href="rules.html#FPG-SEC-005" aria-label="FPG-SEC-005: Environment file in the repository" data-id="FPG-SEC-005" data-title="Environment file in the repository" data-sev="high"></a></li>
+<li><a class="high" href="rules.html#FPG-SEC-006" aria-label="FPG-SEC-006: Sensitive file bundled into the app" data-id="FPG-SEC-006" data-title="Sensitive file bundled into the app" data-sev="high"></a></li>
+<li><a class="high" href="rules.html#FPG-SEC-012" aria-label="FPG-SEC-012: Unsafe WebView setting" data-id="FPG-SEC-012" data-title="Unsafe WebView setting" data-sev="high"></a></li>
+<li><a class="high" href="rules.html#FPG-WEB-002" aria-label="FPG-WEB-002: Insecure or unverified script in index.html" data-id="FPG-WEB-002" data-title="Insecure or unverified script in index.html" data-sev="high"></a></li>
+<li><a class="medium" href="rules.html#FPG-AND-012" aria-label="FPG-AND-012: Exported component problem" data-id="FPG-AND-012" data-title="Exported component problem" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-AND-015" aria-label="FPG-AND-015: Outdated Gradle setup" data-id="FPG-AND-015" data-title="Outdated Gradle setup" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-DEP-001" aria-label="FPG-DEP-001: pubspec.lock is missing or not committed" data-id="FPG-DEP-001" data-title="pubspec.lock is missing or not committed" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-DEP-003" aria-label="FPG-DEP-003: Dependency override in use" data-id="FPG-DEP-003" data-title="Dependency override in use" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-DEP-004" aria-label="FPG-DEP-004: Dependency without an upper version limit" data-id="FPG-DEP-004" data-title="Dependency without an upper version limit" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-DEP-005" aria-label="FPG-DEP-005: Git dependency not pinned to a commit" data-id="FPG-DEP-005" data-title="Git dependency not pinned to a commit" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-DEP-006" aria-label="FPG-DEP-006: Dart SDK constraint is missing or outdated" data-id="FPG-DEP-006" data-title="Dart SDK constraint is missing or outdated" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-DEP-009" aria-label="FPG-DEP-009: Package with a copyleft licence" data-id="FPG-DEP-009" data-title="Package with a copyleft licence" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-DEP-021" aria-label="FPG-DEP-021: Discontinued package" data-id="FPG-DEP-021" data-title="Discontinued package" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-DEP-022" aria-label="FPG-DEP-022: Retracted package version" data-id="FPG-DEP-022" data-title="Retracted package version" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-FIR-006" aria-label="FPG-FIR-006: Security rules are not in version control" data-id="FPG-FIR-006" data-title="Security rules are not in version control" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-FIR-008" aria-label="FPG-FIR-008: HTTP function without an authentication check" data-id="FPG-FIR-008" data-title="HTTP function without an authentication check" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-IOS-005" aria-label="FPG-IOS-005: iOS deployment targets disagree" data-id="FPG-IOS-005" data-title="iOS deployment targets disagree" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-IOS-006" aria-label="FPG-IOS-006: Privacy manifest missing or incomplete" data-id="FPG-IOS-006" data-title="Privacy manifest missing or incomplete" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-LIN-001" aria-label="FPG-LIN-001: Placeholder Linux application ID" data-id="FPG-LIN-001" data-title="Placeholder Linux application ID" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-MAC-002" aria-label="FPG-MAC-002: macOS hardening switched off" data-id="FPG-MAC-002" data-title="macOS hardening switched off" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-MAC-003" aria-label="FPG-MAC-003: Placeholder macOS app information" data-id="FPG-MAC-003" data-title="Placeholder macOS app information" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-QLT-001" aria-label="FPG-QLT-001: No lint rules configured" data-id="FPG-QLT-001" data-title="No lint rules configured" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-QLT-010" aria-label="FPG-QLT-010: Dart analyzer reports problems" data-id="FPG-QLT-010" data-title="Dart analyzer reports problems" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-REL-001" aria-label="FPG-REL-001: App version is missing or incomplete" data-id="FPG-REL-001" data-title="App version is missing or incomplete" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-SEC-007" aria-label="FPG-SEC-007: Google API key outside Firebase configuration" data-id="FPG-SEC-007" data-title="Google API key outside Firebase configuration" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-SEC-010" aria-label="FPG-SEC-010: Unencrypted HTTP endpoint" data-id="FPG-SEC-010" data-title="Unencrypted HTTP endpoint" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-SEC-013" aria-label="FPG-SEC-013: Sensitive value written to the log" data-id="FPG-SEC-013" data-title="Sensitive value written to the log" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-SEC-014" aria-label="FPG-SEC-014: Secret stored in shared preferences" data-id="FPG-SEC-014" data-title="Secret stored in shared preferences" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-SEC-015" aria-label="FPG-SEC-015: Predictable random number used for a secret" data-id="FPG-SEC-015" data-title="Predictable random number used for a secret" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-SEC-016" aria-label="FPG-SEC-016: Debug switch left on" data-id="FPG-SEC-016" data-title="Debug switch left on" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-TST-001" aria-label="FPG-TST-001: No automated tests" data-id="FPG-TST-001" data-title="No automated tests" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-TST-002" aria-label="FPG-TST-002: Test coverage below your target" data-id="FPG-TST-002" data-title="Test coverage below your target" data-sev="medium"></a></li>
+<li><a class="medium" href="rules.html#FPG-WIN-001" aria-label="FPG-WIN-001: Placeholder Windows file information" data-id="FPG-WIN-001" data-title="Placeholder Windows file information" data-sev="medium"></a></li>
+<li><a class="low" href="rules.html#FPG-AND-008" aria-label="FPG-AND-008: Plugin adds a sensitive permission" data-id="FPG-AND-008" data-title="Plugin adds a sensitive permission" data-sev="low"></a></li>
+<li><a class="low" href="rules.html#FPG-AND-013" aria-label="FPG-AND-013: App data is included in backups" data-id="FPG-AND-013" data-title="App data is included in backups" data-sev="low"></a></li>
+<li><a class="low" href="rules.html#FPG-AND-014" aria-label="FPG-AND-014: Code shrinking switched off for release" data-id="FPG-AND-014" data-title="Code shrinking switched off for release" data-sev="low"></a></li>
+<li><a class="low" href="rules.html#FPG-AND-016" aria-label="FPG-AND-016: Version is fixed in the Gradle file" data-id="FPG-AND-016" data-title="Version is fixed in the Gradle file" data-sev="low"></a></li>
+<li><a class="low" href="rules.html#FPG-CFG-001" aria-label="FPG-CFG-001: Sensitive or generated files are not ignored by git" data-id="FPG-CFG-001" data-title="Sensitive or generated files are not ignored by git" data-sev="low"></a></li>
+<li><a class="low" href="rules.html#FPG-CFG-002" aria-label="FPG-CFG-002: Expired or unused suppression" data-id="FPG-CFG-002" data-title="Expired or unused suppression" data-sev="low"></a></li>
+<li><a class="low" href="rules.html#FPG-DEP-007" aria-label="FPG-DEP-007: Dependency appears to be unused" data-id="FPG-DEP-007" data-title="Dependency appears to be unused" data-sev="low"></a></li>
+<li><a class="low" href="rules.html#FPG-DEP-008" aria-label="FPG-DEP-008: Development tool listed as an app dependency" data-id="FPG-DEP-008" data-title="Development tool listed as an app dependency" data-sev="low"></a></li>
+<li><a class="low" href="rules.html#FPG-DEP-023" aria-label="FPG-DEP-023: Direct dependency is a major version behind" data-id="FPG-DEP-023" data-title="Direct dependency is a major version behind" data-sev="low"></a></li>
+<li><a class="low" href="rules.html#FPG-FIR-009" aria-label="FPG-FIR-009: App Check is not set up" data-id="FPG-FIR-009" data-title="App Check is not set up" data-sev="low"></a></li>
+<li><a class="low" href="rules.html#FPG-IOS-008" aria-label="FPG-IOS-008: Version is fixed in Info.plist" data-id="FPG-IOS-008" data-title="Version is fixed in Info.plist" data-sev="low"></a></li>
+<li><a class="low" href="rules.html#FPG-IOS-010" aria-label="FPG-IOS-010: App documents are visible to the user&#39;s computer" data-id="FPG-IOS-010" data-title="App documents are visible to the user&#39;s computer" data-sev="low"></a></li>
+<li><a class="low" href="rules.html#FPG-QLT-003" aria-label="FPG-QLT-003: Very large source file" data-id="FPG-QLT-003" data-title="Very large source file" data-sev="low"></a></li>
+<li><a class="low" href="rules.html#FPG-QLT-004" aria-label="FPG-QLT-004: print() in app code" data-id="FPG-QLT-004" data-title="print() in app code" data-sev="low"></a></li>
+<li><a class="low" href="rules.html#FPG-QLT-005" aria-label="FPG-QLT-005: File that nothing imports" data-id="FPG-QLT-005" data-title="File that nothing imports" data-sev="low"></a></li>
+<li><a class="low" href="rules.html#FPG-QLT-011" aria-label="FPG-QLT-011: Files are not formatted" data-id="FPG-QLT-011" data-title="Files are not formatted" data-sev="low"></a></li>
+<li><a class="low" href="rules.html#FPG-REL-003" aria-label="FPG-REL-003: App could be published to pub.dev by accident" data-id="FPG-REL-003" data-title="App could be published to pub.dev by accident" data-sev="low"></a></li>
+<li><a class="low" href="rules.html#FPG-REL-004" aria-label="FPG-REL-004: App name shown to users looks like a package name" data-id="FPG-REL-004" data-title="App name shown to users looks like a package name" data-sev="low"></a></li>
+<li><a class="low" href="rules.html#FPG-WEB-001" aria-label="FPG-WEB-001: Default web app metadata" data-id="FPG-WEB-001" data-title="Default web app metadata" data-sev="low"></a></li>
+<li><a class="info" href="rules.html#FPG-FIR-012" aria-label="FPG-FIR-012: Only one Firebase environment" data-id="FPG-FIR-012" data-title="Only one Firebase environment" data-sev="info"></a></li>
+<li><a class="info" href="rules.html#FPG-IOS-009" aria-label="FPG-IOS-009: Export compliance is not declared" data-id="FPG-IOS-009" data-title="Export compliance is not declared" data-sev="info"></a></li>
+<li><a class="info" href="rules.html#FPG-QLT-002" aria-label="FPG-QLT-002: TODO and FIXME comments" data-id="FPG-QLT-002" data-title="TODO and FIXME comments" data-sev="info"></a></li>
+</ul>
+<p class="stripinfo" id="stripinfo">Red is critical or high severity, amber is medium, blue is low or informational. Pick a square to read the rule.</p>
+</section>
+<section class="band"><div class="wrap two">
+<div>
+<h2>It says what it could not check</h2>
+<p>A scanner that only prints a green tick hides its blind spots. This one lists every check it skipped, and every question that local files cannot answer, such as whether your deployed Firebase rules match the ones in the repository.</p>
+<p>Skipped checks never count as passed, and they never raise the score.</p>
+</div>
+<div>
+<img class="shot" src="assets/terminal-unverified.png" width="1720" height="704" alt="Terminal output with a section called Not verified, needs a person, which lists deployed Firebase rules, App Check enforcement and other items." loading="lazy">
+</div>
+</div></section>
+<section class="wrap" aria-labelledby="h-why">
+<h2 id="h-why">Problems that work fine in debug</h2>
+<div class="points">
+<div><h3>Your plugin added a permission</h3><p>It reads the manifests and native code of your plugins, without a Gradle or Xcode build, and names the plugin that needs each permission or iOS usage description.</p></div>
+<div><h3>No network in the store build</h3><p>Flutter grants INTERNET to debug builds only, and the macOS sandbox blocks requests by default. Both are caught before users see them.</p></div>
+<div><h3>Rules that let everyone in</h3><p>It reads Firestore, Storage and Realtime Database rules, follows helper functions, and spots test mode with its expiry date.</p></div>
+<div><h3>Store limits that moved</h3><p>Policy values carry a date and an official source. When they get old, the tool tells you to update it.</p></div>
+<div><h3>Secrets, without printing them</h3><p>Git state decides how serious a finding is. Values are redacted in every report, including the baseline file.</p></div>
+<div><h3>Decisions with an end date</h3><p>Accepting a finding needs a written reason and can expire, so exceptions do not live forever.</p></div>
+</div>
+</section>
+<section class="band"><div class="wrap two">
+<div>
+<h2>Use it where you already work</h2>
+<p>Terminal, HTML, JSON, Markdown and SARIF reports. Predictable exit codes. A baseline, so an existing app can start today and fail only on new problems.</p>
+<p><a href="install.html#github">Set up GitHub Actions</a> or <a href="report.html">open a sample report</a>.</p>
+</div>
+<pre><code>- run: flutter pub get
+- uses: shirazahmed93-png/flutter-production-guard@v0.1.0</code></pre>
+</div></section>
+<section class="wrap" aria-labelledby="h-limits">
+<h2 id="h-limits">What it is not</h2>
+<p>It is a static check of local files. It does not replace a penetration test, a code review or the stores' own review, and a high score is not a guarantee of any of them.</p>
+<p>It has no account, no telemetry and no server. With the default settings it asks pub.dev about the public packages in your lockfile. With <code>--offline</code> it makes no request at all.</p>
+</section>
+
+</main>
+<footer><div class="wrap">
+<p>Created and maintained by Shiraz Ahmed, <a href="https://zsproapps.in">ZS ProApps</a>. MIT licence.</p>
+<p>This is an independent project. It is not affiliated with, endorsed by or sponsored by Google or the Flutter team. Flutter is a trademark of Google LLC.</p>
+</div></footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

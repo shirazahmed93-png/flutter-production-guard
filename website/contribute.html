@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contribute: Flutter Production Guard</title>
+<meta name="description" content="How to report a false positive, propose a rule or send a change.">
+<meta property="og:title" content="Contribute: Flutter Production Guard">
+<meta property="og:description" content="How to report a false positive, propose a rule or send a change.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/social-preview.png">
+<meta name="theme-color" content="#0a1430">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap"><nav class="nav" aria-label="Main">
+<a class="home" href="index.html"><img src="assets/logo.svg" alt="" width="32" height="32">Flutter Production Guard</a>
+<a href="install.html">Install</a>
+<a href="rules.html">Rules</a>
+<a href="report.html">Sample report</a>
+<a href="contribute.html" aria-current="page">Contribute</a>
+<a href="https://github.com/shirazahmed93-png/flutter-production-guard">GitHub</a>
+</nav></header>
+<main id="main">
+<div class="wrap hero"><h1>Contribute</h1>
+<p class="lede">The most useful thing you can send is a false positive from a real project.</p></div>
+<section class="wrap" style="padding-top:0"><div class="two">
+<div><h2>Report something wrong</h2>
+<p>Run <code>flutter_guard audit --rule THE-RULE-ID</code> and open an issue with the smallest file that shows the problem. Remove anything private first.</p>
+<p><a href="https://github.com/shirazahmed93-png/flutter-production-guard/issues/new/choose">Open an issue</a></p>
+<h2>Report a vulnerability</h2>
+<p>If the tool itself can be abused, or it prints a secret, please do not open a public issue. <a href="https://github.com/shirazahmed93-png/flutter-production-guard/blob/main/SECURITY.md">Read the security policy</a>.</p></div>
+<div><h2>Add a rule</h2>
+<ol>
+<li>Check that the Dart analyzer does not already do it.</li>
+<li>Find an official source for the claim.</li>
+<li>Write one test where the rule must report and one where it must stay silent.</li>
+<li>Run it on a few open-source apps and look at every finding.</li>
+</ol>
+<p><a href="https://github.com/shirazahmed93-png/flutter-production-guard/blob/main/CONTRIBUTING.md">Read the contribution guide</a></p></div>
+</div></section>
+
+</main>
+<footer><div class="wrap">
+<p>Created and maintained by Shiraz Ahmed, <a href="https://zsproapps.in">ZS ProApps</a>. MIT licence.</p>
+<p>This is an independent project. It is not affiliated with, endorsed by or sponsored by Google or the Flutter team. Flutter is a trademark of Google LLC.</p>
+</div></footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

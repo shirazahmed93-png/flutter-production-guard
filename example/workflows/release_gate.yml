@@ -1,0 +1,25 @@
+# Blocks a release tag that is not ready: tests, formatting, analysis, a strict
+# audit and a minimum score.
+name: Release gate
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          channel: stable
+      - run: flutter pub get --enforce-lockfile
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test --coverage
+      - run: dart pub global activate flutter_production_guard
+      - run: dart pub global run flutter_production_guard:flutter_guard audit --ci --strict --min-score 85

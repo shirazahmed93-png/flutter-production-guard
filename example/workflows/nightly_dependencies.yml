@@ -1,0 +1,22 @@
+# New advisories are published while your code stands still, so check daily.
+name: Dependency audit
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          channel: stable
+      - run: flutter pub get --enforce-lockfile
+      - run: dart pub global activate flutter_production_guard
+      - run: dart pub global run flutter_production_guard:flutter_guard audit --ci --dependencies --fail-on medium

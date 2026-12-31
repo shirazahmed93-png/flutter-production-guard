@@ -1,0 +1,16 @@
+name: New rule
+description: Propose a check.
+labels: [rule]
+body:
+  - type: textarea
+    id: problem
+    attributes: {label: What goes wrong, and who notices}
+    validations: {required: true}
+  - type: textarea
+    id: source
+    attributes: {label: Official source}
+    validations: {required: true}
+  - type: textarea
+    id: examples
+    attributes: {label: One example that must be reported and one that must not}
+    validations: {required: true}

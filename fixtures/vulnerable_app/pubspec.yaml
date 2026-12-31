@@ -1,0 +1,19 @@
+name: shop_app
+description: "A new Flutter project."
+version: 1.0.0
+environment:
+  sdk: ">=2.10.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  http: any
+  shared_preferences: ^2.0.0
+  cloud_firestore: ^6.0.0
+  build_runner: ^2.0.0
+  widgets_fork:
+    git: https://git.example.com/widgets.git
+dependency_overrides:
+  http: ^0.13.0
+flutter:
+  assets:
+    - .env

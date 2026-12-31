@@ -1,0 +1,52 @@
+# An example configuration that uses every key.
+# Create your own with: flutter_guard init
+version: 1
+
+audit:
+  security: true
+  firebase: true
+  dependencies: true
+  platform: true
+  code_quality: true
+  release_readiness: true
+
+platforms:
+  - android
+  - ios
+  - web
+
+severity_threshold: high
+min_score: 70
+
+exclude:
+  - packages/legacy/**
+
+ignore:
+  - rule: FPG-SEC-010
+    path: lib/dev/**
+    reason: Local device API that has no TLS support
+    expires: 2027-06-30
+
+rules:
+  FPG-QLT-003: off
+  FPG-QLT-004: medium
+
+custom_rules:
+  - id: ACME-001
+    title: Legacy API client
+    pattern: 'LegacyClient\('
+    files: lib/**.dart
+    severity: medium
+    message: LegacyClient is being removed
+    fix: Use ApiClient from lib/api/client.dart
+
+report:
+  formats:
+    - terminal
+    - html
+    - sarif
+  output_directory: build/flutter_guard
+
+code_quality:
+  max_file_lines: 800
+  min_coverage: 60

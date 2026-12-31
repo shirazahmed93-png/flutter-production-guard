@@ -1,0 +1,19 @@
+name: Publish to pub.dev
+
+# Runs only for version tags. pub.dev must be told to trust this repository
+# first, and the "pub.dev" environment should require a reviewer.
+# See doc/releasing.md.
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions: {}
+
+jobs:
+  publish:
+    permissions:
+      id-token: write
+      contents: read
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
+    with:
+      environment: pub.dev

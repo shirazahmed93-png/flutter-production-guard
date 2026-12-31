@@ -1,0 +1,20 @@
+android {
+    namespace "com.example.shop_app"
+    defaultConfig {
+        applicationId "com.example.shop_app"
+        targetSdkVersion 33
+        versionCode 3
+        versionName "1.0"
+    }
+    signingConfigs {
+        release {
+            storePassword "correct-horse"
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.debug
+            minifyEnabled false
+        }
+    }
+}
