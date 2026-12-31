@@ -16,6 +16,7 @@ class AuditContext {
     required this.config,
     required this.now,
     this.pub,
+    this.platforms,
   });
 
   /// The project under audit.
@@ -29,6 +30,9 @@ class AuditContext {
 
   /// pub.dev client, or null when offline.
   final PubApi? pub;
+
+  /// Platforms chosen on the command line, or null for no choice.
+  final Set<AuditPlatform>? platforms;
 }
 
 /// The body of a rule.

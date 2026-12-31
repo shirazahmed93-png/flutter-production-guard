@@ -104,7 +104,7 @@ final releaseRules = <Rule>[
         AuditPlatform.windows: 'windows/runner/resources/app_icon.ico',
         AuditPlatform.web: 'web/favicon.png',
       };
-      final wanted = context.config.platforms;
+      final wanted = context.platforms ?? context.config.platforms;
       for (final e in icons.entries) {
         if (wanted != null && !wanted.contains(e.key)) continue;
         // An adaptive icon replaces the PNG on every current Android version.

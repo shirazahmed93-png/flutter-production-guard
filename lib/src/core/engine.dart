@@ -199,6 +199,10 @@ class AuditEngine {
         'Local packages outside this folder were not scanned: '
             '${Redactor.clean(project.outsidePackages.join(', '))}. '
             'Audit each one with --path.',
+      if (project.isApp && wanted == null && platforms.length > 3)
+        'All ${platforms.length} platforms were checked. If you do not release '
+            'for all of them, list yours under "platforms" in '
+            'flutter_guard.yaml or use --platform.',
       if (!project.isApp)
         'This is a ${project.kind == ProjectKind.dart ? 'Dart package' : 'Flutter ${project.kind.name}'}, '
             'not an app, so platform and release checks do not apply.',

@@ -22,6 +22,9 @@ String _exposure(Project project, String path) =>
     switch (project.git.state(path)) {
       GitState.tracked => 'It is committed to git.',
       GitState.untracked => 'It is not ignored, so the next commit can add it.',
+      _ when !project.git.available =>
+        'This folder is not a git repository. Leave the file out of any copy '
+            'you share or commit.',
       _ => 'Git state is unknown.',
     };
 
@@ -176,7 +179,7 @@ final secretRules = <Rule>[
   Rule(
     const RuleInfo(
       id: 'FPG-SEC-004',
-      title: 'Signing credential in the repository',
+      title: 'Signing credential in the project folder',
       module: _module,
       category: _category,
       severity: Severity.critical,
@@ -184,9 +187,11 @@ final secretRules = <Rule>[
           'With your keystore or certificate and its password, someone else '
           'can sign software as you.',
       fix:
-          'Remove the file from git, add it to .gitignore, and rotate it. '
-          'Google Play lets you reset an upload key if you use Play App '
-          'Signing.',
+          'Never delete your only copy: without the key you may be unable to '
+          'update a published app. Back it up first, keep it outside the '
+          'project or in .gitignore, and check that builds still work. If it '
+          'was ever committed or shared, ask Google Play for an upload key '
+          'reset, which needs Play App Signing.',
       references: [
         'https://docs.flutter.dev/deployment/android#sign-the-app',
         'https://support.google.com/googleplay/android-developer/answer/9842756',
@@ -217,6 +222,7 @@ final secretRules = <Rule>[
               : switch (state) {
                   GitState.tracked => Severity.critical,
                   GitState.untracked => Severity.high,
+                  _ when !project.git.available => Severity.low,
                   _ => Severity.medium,
                 },
           confidence: state == GitState.unknown
@@ -229,7 +235,7 @@ final secretRules = <Rule>[
   Rule(
     const RuleInfo(
       id: 'FPG-SEC-005',
-      title: 'Environment file in the repository',
+      title: 'Environment file in the project folder',
       module: _module,
       category: _category,
       severity: Severity.high,
@@ -273,6 +279,8 @@ final secretRules = <Rule>[
           path: path,
           key: 'env',
           severity: Project.isTestPath(path)
+              ? Severity.low
+              : !project.git.available
               ? Severity.low
               : risky && state == GitState.tracked
               ? Severity.high
@@ -376,7 +384,12 @@ final secretRules = <Rule>[
         if (RegExp(
               r'google-services[^/]*\.json$|GoogleService-Info[^/]*\.plist$|firebase_options[^/]*\.dart$|(^|/)firebase[\w-]*\.json$',
             ).hasMatch(path) ||
-            RegExp('messagingSenderId|gcm_defaultSenderId').hasMatch(text)) {
+            // Also covers --dart-define files with names such as
+            // FIREBASE_API_KEY.
+            RegExp(
+              r'messaging_?sender_?id|gcm_defaultSenderId|"firebase\w*"\s*:',
+              caseSensitive: false,
+            ).hasMatch(text)) {
           continue;
         }
         for (final m in googleApiKey.allMatches(text)) {
@@ -420,7 +433,7 @@ final secretRules = <Rule>[
     (context, report) {
       final project = context.project;
       final sources = [
-        for (final f in ['.gitignore', 'android/.gitignore', 'ios/.gitignore'])
+        for (final f in project.where(RegExp(r'(^|/)\.gitignore$')))
           if (project.read(f) case final String text) text,
       ];
       if (sources.isEmpty) {
@@ -490,14 +503,31 @@ void _checkGenericSecrets(AuditContext context, RuleReport report) {
   final project = context.project;
   void add(String path, int line, String name, String value) {
     final test = Project.isTestPath(path);
+    final signing =
+        RegExp(r'\.(properties|gradle|kts)$').hasMatch(path) &&
+        RegExp(
+          r'(store|key|alias|signing)[_\-.]?pass',
+          caseSensitive: false,
+        ).hasMatch(name);
     report.add(
       '"${name.length > 60 ? name.substring(0, 60) : name}" is set to a literal '
       'value (${Redactor.mask(value)}). ${_exposure(project, path)}',
       path: path,
       line: line,
       key: name,
-      severity: test ? Severity.low : Severity.high,
+      severity: test
+          ? Severity.low
+          // A build password does not ship in the app. Without git it is a
+          // risk only once the folder is shared.
+          : signing && !project.git.available
+          ? Severity.medium
+          : Severity.high,
       confidence: test ? Confidence.low : Confidence.medium,
+      fix: signing
+          ? 'Move it to android/key.properties (ignored by git) or to the '
+                'gradle.properties in your user folder. Keep a safe copy of the '
+                'password. Change it if the file was ever shared.'
+          : null,
     );
   }
 

@@ -381,6 +381,8 @@ final dependencyRules = <Rule>[
       for (final e in project.section('dependencies').entries) {
         final name = e.key;
         final node = e.value;
+        // Ad mediation adapters only contain native code.
+        if (name.startsWith('gma_mediation_')) continue;
         if (imported.contains(name) ||
             node is YamlMap && node['sdk'] != null ||
             // Fonts, platform implementations and native-only packages are
@@ -392,11 +394,23 @@ final dependencyRules = <Rule>[
             RegExp('package: *$name\\b|\\|$name\\b').hasMatch(config)) {
           continue;
         }
+        // Plugins such as firebase_analytics can work without an import, so
+        // telling people to remove them could break a live app.
+        final native = AuditPlatform.values.any(
+          (l) => project.plugins(l)?.any((p) => p.name == name) ?? false,
+        );
         report.add(
-          'No Dart file imports $name',
+          native
+              ? 'No Dart file imports $name. It is a native plugin and may work '
+                    'without an import'
+              : 'No Dart file imports $name',
           path: 'pubspec.yaml',
           line: project.sectionLine('dependencies', name),
           key: name,
+          severity: native ? Severity.info : Severity.low,
+          fix: native
+              ? 'Find out what it does in your app before you remove it.'
+              : null,
         );
       }
     },

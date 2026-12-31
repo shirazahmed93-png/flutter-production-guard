@@ -316,6 +316,7 @@ abstract class _AuditingCommand extends _Command {
           config: config,
           now: env.now(),
           pub: pub,
+          platforms: platforms.isEmpty ? null : platforms,
         ),
         selection: RuleSelection(
           modules: modules.isEmpty ? null : modules,

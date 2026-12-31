@@ -75,15 +75,27 @@ GradleBlock? _defaultConfig(Project p) =>
 (int?, GradleValue?) _sdkLevel(Project project, List<String> names) {
   final value = _defaultConfig(project)?.value(names);
   if (value == null) return (null, null);
-  final literal = value.asInt;
-  if (literal != null) return (literal, value);
-  final flutter = RegExp(
-    r'^flutter\.(\w+)$',
-  ).firstMatch(value.raw.replaceAll('.toInt()', ''));
-  if (flutter != null) {
-    return (project.flutterGradleDefaults[flutter[1]!], value);
+  final raw = value.raw.replaceAll('.toInt()', '').trim();
+  int? resolve(String s) =>
+      int.tryParse(s) ??
+      switch (RegExp(r'^flutter\.(\w+)$').firstMatch(s)) {
+        null => null,
+        final m => project.flutterGradleDefaults[m[1]!],
+      };
+  // maxOf(36, flutter.targetSdkVersion) is at least its largest known part.
+  final max = RegExp(
+    r'^(?:maxOf|Math\.max|max)\s*\(([\w\s.,]+)\)$',
+  ).firstMatch(raw);
+  if (max != null) {
+    final known = [
+      for (final part in max[1]!.split(',')) resolve(part.trim()),
+    ].nonNulls;
+    return (
+      known.isEmpty ? null : known.reduce((a, b) => a > b ? a : b),
+      value,
+    );
   }
-  return (null, value);
+  return (resolve(raw), value);
 }
 
 /// Android rules.

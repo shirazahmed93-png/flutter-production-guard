@@ -170,8 +170,10 @@ const secretKey = 'settings.secret.key';
     );
     test('FPG-SEC-004 says when git state is unknown', () async {
       final r = await check('FPG-SEC-004', app({'android/a.jks': 'x'}));
-      expect(r.findings.single.severity, Severity.medium);
-      expect(r.findings.single.message, contains('unknown'));
+      expect(r.findings.single.severity, Severity.low);
+      expect(r.findings.single.message, contains('not a git repository'));
+      // Deleting the only copy of a key can end a published app.
+      expect(r.findings.single.fix, startsWith('Never delete your only copy'));
     });
     rule(
       'FPG-SEC-005',

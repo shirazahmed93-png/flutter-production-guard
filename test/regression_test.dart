@@ -338,4 +338,88 @@ void main() {
       ),
     );
   });
+
+  group('Found by auditing real apps:', () {
+    test('maxOf in targetSdk is understood', () async {
+      Future<CheckStatus> on(String value) async =>
+          (await check('FPG-AND-004', {
+            ...androidApp,
+            'android/app/build.gradle.kts': gradlePlain.replaceFirst(
+              'targetSdk = 36',
+              'targetSdk = $value',
+            ),
+          })).status;
+      expect(await on('maxOf(36, flutter.unknownValue)'), CheckStatus.passed);
+      expect(await on('maxOf(34, 35)'), CheckStatus.failed);
+      expect(await on('maxOf(a, b)'), CheckStatus.manual);
+    });
+
+    test('native plugins are not called unused', () async {
+      final r = await check(
+        'FPG-DEP-007',
+        {
+          ...androidApp,
+          ...resolved({'analytics_plugin': {}}),
+          'pubspec.yaml':
+              '$minimalPubspec  gma_mediation_unity: ^1.0.0\n'
+              '  analytics_plugin: ^1.0.0\n  plain: ^1.0.0\n',
+        },
+        pluginsFor: ['analytics_plugin'],
+      );
+      expect(r.findings.map((f) => f.severity), [Severity.info, Severity.low]);
+      expect(r.findings.first.fix, isNot(contains('pub remove')));
+    });
+
+    test('a signing password gets advice about signing', () async {
+      final r = await check('FPG-SEC-003', {
+        ...androidApp,
+        'android/gradle.properties': 'MY_KEYSTORE_PASSWORD=Xy7pq2Lm9',
+      });
+      expect(r.findings.single.severity, Severity.medium);
+      expect(r.findings.single.fix, contains('key.properties'));
+      expect(r.findings.single.fix, isNot(contains('dart-define')));
+    });
+
+    test('Firebase keys in a dart-define file are identifiers', () async {
+      final r = await check('FPG-SEC-007', {
+        ...androidApp,
+        'env/dev.json':
+            '{"FIREBASE_API_KEY": "${Fake.google}", "FIREBASE_APP_ID": "1"}',
+        'env/maps.json': '{"MAPS_KEY": "${Fake.google}"}',
+      });
+      expect(r.findings.single.path, 'env/maps.json');
+    });
+
+    test('a .gitignore next to the .env file counts', () async {
+      final r = await check('FPG-CFG-001', {
+        ...androidApp,
+        '.gitignore':
+            '.dart_tool/\nbuild/\nkey.properties\n*.jks\n*.keystore\n',
+        'functions/.gitignore': '.env*\n',
+        'functions/.env.local': 'A=1',
+      });
+      expect(r.findings, isEmpty);
+    });
+
+    test('--platform also limits the launcher icon check', () async {
+      final sdk = Platform.environment['FLUTTER_ROOT'];
+      if (sdk == null) return markTestSkipped('Needs FLUTTER_ROOT');
+      final dir = writeFiles({
+        ...androidApp,
+        'web/index.html': '<html></html>',
+      });
+      const icon = 'mipmap-xxxhdpi/ic_launcher.png';
+      final target = File('${dir.path}/android/app/src/main/res/$icon');
+      target.parent.createSync(recursive: true);
+      File(
+        '$sdk/packages/flutter_tools/templates/app/android.tmpl/app/src/main/res/$icon',
+      ).copySync(target.path);
+      Future<int> on(String platform) async => (await cli([
+        'audit', '-p', dir.path, '--offline', //
+        '--rule', 'FPG-REL-002', '--platform', platform,
+      ])).code;
+      expect(await on('android'), 1);
+      expect(await on('web'), 0);
+    });
+  });
 }

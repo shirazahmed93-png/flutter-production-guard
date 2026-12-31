@@ -54,13 +54,13 @@
 <dt>Sources</dt><dd><a href="https:&#47;&#47;mas.owasp.org&#47;MASWE&#47;MASVS-AUTH&#47;MASWE-0005&#47;">https:&#47;&#47;mas.owasp.org&#47;MASWE&#47;MASVS-AUTH&#47;MASWE-0005&#47;</a><br><a href="https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;obfuscate">https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;obfuscate</a></dd></dl>
 </details>
 <details class="rule" id="FPG-SEC-004" data-mod="security" data-sev="critical">
-<summary><code>FPG-SEC-004</code><span class="sev critical">critical</span><b>Signing credential in the repository</b></summary>
-<dl><dt>Why</dt><dd>With your keystore or certificate and its password, someone else can sign software as you.</dd><dt>Fix</dt><dd>Remove the file from git, add it to .gitignore, and rotate it. Google Play lets you reset an upload key if you use Play App Signing.</dd>
+<summary><code>FPG-SEC-004</code><span class="sev critical">critical</span><b>Signing credential in the project folder</b></summary>
+<dl><dt>Why</dt><dd>With your keystore or certificate and its password, someone else can sign software as you.</dd><dt>Fix</dt><dd>Never delete your only copy: without the key you may be unable to update a published app. Back it up first, keep it outside the project or in .gitignore, and check that builds still work. If it was ever committed or shared, ask Google Play for an upload key reset, which needs Play App Signing.</dd>
 <dt>Confidence</dt><dd>high</dd>
 <dt>Sources</dt><dd><a href="https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;android#sign-the-app">https:&#47;&#47;docs.flutter.dev&#47;deployment&#47;android#sign-the-app</a><br><a href="https:&#47;&#47;support.google.com&#47;googleplay&#47;android-developer&#47;answer&#47;9842756">https:&#47;&#47;support.google.com&#47;googleplay&#47;android-developer&#47;answer&#47;9842756</a></dd></dl>
 </details>
 <details class="rule" id="FPG-SEC-005" data-mod="security" data-sev="high">
-<summary><code>FPG-SEC-005</code><span class="sev high">high</span><b>Environment file in the repository</b></summary>
+<summary><code>FPG-SEC-005</code><span class="sev high">high</span><b>Environment file in the project folder</b></summary>
 <dl><dt>Why</dt><dd>.env files collect credentials. Once committed, every clone and fork has them.</dd><dt>Fix</dt><dd>Run &quot;git rm --cached&quot; on the file, ignore it, commit an .env.example with empty values, and rotate anything it contained.</dd><dt>Can be wrong</dt><dd>Files that hold only non-secret settings.</dd>
 <dt>Confidence</dt><dd>high</dd>
 <dt>Sources</dt><dd><a href="https:&#47;&#47;12factor.net&#47;config">https:&#47;&#47;12factor.net&#47;config</a></dd></dl>
