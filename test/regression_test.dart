@@ -401,6 +401,18 @@ void main() {
       expect(r.findings, isEmpty);
     });
 
+    test('--platform keeps the list of what was not verified', () async {
+      final dir = writeFiles({
+        ...androidApp,
+        'ios/Runner/Info.plist': plist(''),
+      });
+      final r = await cli([
+        'audit', '-p', dir.path, '--offline', '--platform', 'android', //
+      ]);
+      expect(r.out, contains('Permissions in the final merged manifest'));
+      expect(r.out, isNot(contains('App Store Connect')));
+    });
+
     test('--platform also limits the launcher icon check', () async {
       final sdk = Platform.environment['FLUTTER_ROOT'];
       if (sdk == null) return markTestSkipped('Needs FLUTTER_ROOT');

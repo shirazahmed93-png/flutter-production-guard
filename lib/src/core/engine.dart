@@ -217,7 +217,9 @@ class AuditEngine {
       kind: project.kind,
       platforms: platforms,
       checks: results,
-      manualChecks: project.isApp && !selection.isPartial
+      // Choosing a platform narrows this list; it must not hide it.
+      manualChecks:
+          project.isApp && selection.modules == null && selection.ids == null
           ? manualChecksFor(project, platforms)
           : const [],
       notes: notes,
